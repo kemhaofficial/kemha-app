@@ -1,0 +1,38 @@
+// ==========================================
+// KEMHA B2B Ecommerce - Products State
+// ==========================================
+
+import { EntityState, createEntityAdapter } from '@ngrx/entity';
+
+export interface Product {
+  id: number;
+  sku: string;
+  name: string;
+  description: string;
+  price: number;
+  currency: string;
+  category: string;
+  imageUrl: string;
+  stockQuantity: number;
+  isActive: boolean;
+}
+
+export interface ProductsState extends EntityState<Product> {
+  isLoading: boolean;
+  error: string | null;
+  selectedProductId: number | null;
+}
+
+export const productsAdapter = createEntityAdapter<Product>({
+  selectId: (product: Product) => product.id,
+  sortComparer: (a, b) => a.name.localeCompare(b.name),
+});
+
+export const productsFeatureKey = 'products';
+
+export const initialProductsState: ProductsState =
+  productsAdapter.getInitialState({
+    isLoading: false,
+    error: null,
+    selectedProductId: null,
+  });

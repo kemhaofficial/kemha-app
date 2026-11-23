@@ -3,8 +3,13 @@
 // Provider for environment configuration
 // ==========================================
 
-import { ENVIRONMENT_INITIALIZER, Provider } from '@angular/core';
+import { ENVIRONMENT_INITIALIZER, InjectionToken, Provider } from '@angular/core';
 import { environment } from '../../environments/environment';
+
+export const ENVIRONMENT = new InjectionToken<typeof environment>(
+  'ENVIRONMENT',
+  { providedIn: 'root', factory: () => environment }
+);
 
 /**
  * Provider to make environment configuration injectable throughout the app
@@ -12,7 +17,7 @@ import { environment } from '../../environments/environment';
 export const provideEnvironment = (): Provider[] => {
   return [
     {
-      provide: 'ENVIRONMENT',
+      provide: ENVIRONMENT,
       useValue: environment,
     },
     {

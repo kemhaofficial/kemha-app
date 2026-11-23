@@ -3,19 +3,32 @@
 // Provider functions for application configuration
 // ==========================================
 
-import { ApplicationConfig, inject, Provider } from '@angular/core';
+import { ApplicationConfig, EnvironmentProviders, Provider, inject, isDevMode } from '@angular/core';
 import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
-import { provideHttpClient, withInterceptorsFromDi, withXsrfProtection } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideBrowserGlobalErrorListeners } from '@angular/core';
 import { providePrimeNG } from 'primeng/config';
+import { provideStore } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 // Import environment providers
-import { provideEnvironment } from './environment.provider';
+import { provideEnvironment, ENVIRONMENT } from './environment.provider';
 
 // Import routes
 import { routes } from '../app.routes';
+
+// Import NgRx store
+import {
+  reducers,
+  metaReducers,
+  AuthEffects,
+  ProductsEffects,
+  CartEffects,
+  UiEffects,
+} from '../store';
 
 // ==========================================
 // Configuration Providers
@@ -24,9 +37,9 @@ import { routes } from '../app.routes';
 /**
  * Core application configuration providers
  */
-export const coreProviders: Provider[] = [
+export const coreProviders: (Provider | EnvironmentProviders)[] = [
   provideBrowserGlobalErrorListeners(),
-  provideHttpClient(withInterceptorsFromDi(), withXsrfProtection()),
+  provideHttpClient(withInterceptorsFromDi()),
   provideClientHydration(),
   provideAnimationsAsync(),
 ];
@@ -34,7 +47,7 @@ export const coreProviders: Provider[] = [
 /**
  * Router configuration providers
  */
-export const routerProviders: Provider[] = [
+export const routerProviders: (Provider | EnvironmentProviders)[] = [
   provideRouter(
     routes,
     withComponentInputBinding(),
@@ -46,7 +59,7 @@ export const routerProviders: Provider[] = [
  * PrimeNG configuration providers
  * Configured for dark theme matching the KEMHA design system
  */
-export const primeNgProviders: Provider[] = [
+export const primeNgProviders: (Provider | EnvironmentProviders)[] = [
   providePrimeNG({
     theme: {
       preset: 'aura',
@@ -61,7 +74,7 @@ export const primeNgProviders: Provider[] = [
 /**
  * Environment configuration providers
  */
-export const environmentProviders: Provider[] = [
+export const environmentProviders: (Provider | EnvironmentProviders)[] = [
   ...provideEnvironment(),
 ];
 
@@ -79,6 +92,15 @@ export const appConfig: ApplicationConfig = {
     ...routerProviders,
     ...primeNgProviders,
     ...environmentProviders,
+    provideStore(reducers, { metaReducers }),
+    provideEffects([AuthEffects, ProductsEffects, CartEffects, UiEffects]),
+    provideStoreDevtools({
+      maxAge: 25,
+      logOnly: !isDevMode(),
+      autoPause: true,
+      trace: false,
+      connectInZone: true,
+    }),
   ],
 };
 
@@ -91,7 +113,7 @@ export const appConfig: ApplicationConfig = {
  * Use this in services/components with inject()
  */
 export const getEnvironment = () => {
-  return inject('ENVIRONMENT') as typeof import('../../environments/environment').environment;
+  return inject(ENVIRONMENT);
 };
 
 /**

@@ -9,6 +9,53 @@
 @import './styles/animations';
 
 // ------------------------------------------
+// CSS Custom Properties (Theme Tokens)
+// ------------------------------------------
+
+:root {
+  // Primary palette
+  --kemha-primary: #{$primary};
+  --kemha-primary-light: #{$primary-light};
+  --kemha-primary-lighter: #{$primary-lighter};
+  --kemha-primary-dark: #{$primary-dark};
+  --kemha-accent: #{$accent};
+  --kemha-accent-light: #{$accent-light};
+
+  // Backgrounds
+  --kemha-bg-primary: #{$bg-primary};
+  --kemha-bg-secondary: #{$bg-secondary};
+  --kemha-bg-tertiary: #{$bg-tertiary};
+  --kemha-bg-elevated: #{$bg-elevated};
+  --kemha-bg-card: #{$bg-card};
+
+  // Text
+  --kemha-text-primary: #{$text-primary};
+  --kemha-text-secondary: #{$text-secondary};
+  --kemha-text-muted: #{$text-muted};
+  --kemha-text-disabled: #{$text-disabled};
+
+  // Semantic
+  --kemha-success: #{$success};
+  --kemha-warning: #{$warning};
+  --kemha-error: #{$error};
+  --kemha-info: #{$info};
+
+  // Borders & overlays
+  --kemha-border: #{$border-color};
+  --kemha-border-light: #{$border-light};
+  --kemha-overlay-medium: #{$overlay-medium};
+
+  // Radius & motion
+  --kemha-radius-sm: #{$radius-sm};
+  --kemha-radius-md: #{$radius-md};
+  --kemha-radius-lg: #{$radius-lg};
+  --kemha-radius-xl: #{$radius-xl};
+  --kemha-radius-full: #{$radius-full};
+  --kemha-transition-fast: #{$transition-fast};
+  --kemha-transition-base: #{$transition-base};
+}
+
+// ------------------------------------------
 // CSS Reset & Base Styles
 // ------------------------------------------
 

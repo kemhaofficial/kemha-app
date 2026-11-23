@@ -1,0 +1,20 @@
+// ==========================================
+// KEMHA B2B Ecommerce - Core Services Index
+// Barrel file for all core services
+// ==========================================
+
+export { AuthService } from './auth.service';
+export type { LoginCredentials, AuthResponse, RegisterPayload } from './auth.service';
+
+export { HttpService } from './http.service';
+export type { RequestOptions } from './http.service';
+
+export { StorageService } from './storage.service';
+
+export { NotificationService } from './notification.service';
+export type { AppNotification, NotificationType } from './notification.service';
+
+export { ModalService } from './modal.service';
+export type { ModalConfig, ModalInstance } from './modal.service';
+
+export { DeviceService } from './device.service';
