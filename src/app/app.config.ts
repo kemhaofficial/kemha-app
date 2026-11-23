@@ -1,11 +1,7 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import { routes } from './app.routes';
-import { provideClientHydration } from '@angular/platform-browser';
+// ==========================================
+// KEMHA B2B Ecommerce - App Config Entry Point
+// Imports and exports the main application configuration
+// ==========================================
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideRouter(routes), provideClientHydration()
-  ]
-};
+export { appConfig } from './config/app.config';
+export { getEnvironment, isProduction, isFeatureEnabled } from './config/app.config';

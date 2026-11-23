@@ -1,1 +1,488 @@
-/* You can add global styles to this file, and also import other style files */
+// ==========================================
+// KEMHA B2B Ecommerce - Global Styles
+// Dark Purple Theme with Smooth Animations
+// ==========================================
+
+// Import theme files
+@import './styles/variables';
+@import './styles/mixins';
+@import './styles/animations';
+
+// ------------------------------------------
+// CSS Reset & Base Styles
+// ------------------------------------------
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: $font-family-base;
+  font-size: $font-size-base;
+  font-weight: $font-weight-normal;
+  line-height: $line-height-normal;
+  color: $text-primary;
+  background-color: $bg-primary;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+// ------------------------------------------
+// Typography
+// ------------------------------------------
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: $font-family-heading;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-tight;
+  color: $text-primary;
+  margin-bottom: $spacing-4;
+}
+
+h1 {
+  @include heading-1;
+}
+
+h2 {
+  @include heading-2;
+}
+
+h3 {
+  @include heading-3;
+}
+
+h4 {
+  @include heading-4;
+}
+
+h5 {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+}
+
+h6 {
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+}
+
+p {
+  @include body-text;
+  margin-bottom: $spacing-4;
+  color: $text-secondary;
+}
+
+a {
+  color: $accent;
+  text-decoration: none;
+  transition: color $transition-fast $easing-default;
+
+  &:hover {
+    color: $accent-light;
+  }
+}
+
+// ------------------------------------------
+// Form Elements
+// ------------------------------------------
+
+input,
+textarea,
+select {
+  @include input-base;
+}
+
+textarea {
+  min-height: 100px;
+  padding: $spacing-3;
+  resize: vertical;
+}
+
+label {
+  display: block;
+  margin-bottom: $spacing-2;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $text-secondary;
+}
+
+// ------------------------------------------
+// Buttons
+// ------------------------------------------
+
+button {
+  @include button-base;
+}
+
+// ------------------------------------------
+// Lists
+// ------------------------------------------
+
+ul, ol {
+  margin-bottom: $spacing-4;
+  padding-left: $spacing-6;
+  color: $text-secondary;
+}
+
+li {
+  margin-bottom: $spacing-2;
+}
+
+// ------------------------------------------
+// Code
+// ------------------------------------------
+
+code,
+pre {
+  font-family: $font-family-mono;
+  background-color: $bg-tertiary;
+  border-radius: $radius-sm;
+}
+
+code {
+  padding: $spacing-1 $spacing-2;
+  font-size: $font-size-sm;
+}
+
+pre {
+  padding: $spacing-4;
+  overflow-x: auto;
+  @include custom-scrollbar;
+
+  code {
+    padding: 0;
+    background: none;
+  }
+}
+
+// ------------------------------------------
+// Images
+// ------------------------------------------
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+// ------------------------------------------
+// Tables
+// ------------------------------------------
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: $spacing-4;
+}
+
+th,
+td {
+  padding: $spacing-3 $spacing-4;
+  text-align: left;
+  border-bottom: 1px solid $border-color;
+}
+
+th {
+  font-weight: $font-weight-semibold;
+  color: $text-primary;
+  background-color: $bg-secondary;
+}
+
+tr:hover {
+  background-color: $bg-tertiary;
+}
+
+// ------------------------------------------
+// Utility Classes
+// ------------------------------------------
+
+// Container
+.container {
+  @include container;
+}
+
+// Text utilities
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-primary {
+  color: $text-primary;
+}
+
+.text-secondary {
+  color: $text-secondary;
+}
+
+.text-muted {
+  color: $text-muted;
+}
+
+.text-accent {
+  color: $accent;
+}
+
+.text-success {
+  color: $success;
+}
+
+.text-warning {
+  color: $warning;
+}
+
+.text-error {
+  color: $error;
+}
+
+// Display utilities
+.d-none {
+  display: none;
+}
+
+.d-block {
+  display: block;
+}
+
+.d-flex {
+  display: flex;
+}
+
+.d-inline-flex {
+  display: inline-flex;
+}
+
+.d-grid {
+  display: grid;
+}
+
+// Flex utilities
+.flex-center {
+  @include flex-center;
+}
+
+.flex-between {
+  @include flex-between;
+}
+
+.flex-column {
+  @include flex-column;
+}
+
+// Spacing utilities
+.m-0 { margin: 0; }
+.m-1 { margin: $spacing-1; }
+.m-2 { margin: $spacing-2; }
+.m-3 { margin: $spacing-3; }
+.m-4 { margin: $spacing-4; }
+.m-6 { margin: $spacing-6; }
+.m-8 { margin: $spacing-8; }
+
+.mt-0 { margin-top: 0; }
+.mt-1 { margin-top: $spacing-1; }
+.mt-2 { margin-top: $spacing-2; }
+.mt-3 { margin-top: $spacing-3; }
+.mt-4 { margin-top: $spacing-4; }
+.mt-6 { margin-top: $spacing-6; }
+.mt-8 { margin-top: $spacing-8; }
+
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: $spacing-1; }
+.mb-2 { margin-bottom: $spacing-2; }
+.mb-3 { margin-bottom: $spacing-3; }
+.mb-4 { margin-bottom: $spacing-4; }
+.mb-6 { margin-bottom: $spacing-6; }
+.mb-8 { margin-bottom: $spacing-8; }
+
+.p-0 { padding: 0; }
+.p-1 { padding: $spacing-1; }
+.p-2 { padding: $spacing-2; }
+.p-3 { padding: $spacing-3; }
+.p-4 { padding: $spacing-4; }
+.p-6 { padding: $spacing-6; }
+.p-8 { padding: $spacing-8; }
+
+// ------------------------------------------
+// Scrollbar Styling
+// ------------------------------------------
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: $bg-secondary;
+  border-radius: $radius-full;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $bg-tertiary;
+  border-radius: $radius-full;
+
+  &:hover {
+    background: $border-light;
+  }
+}
+
+::-webkit-scrollbar-corner {
+  background: $bg-secondary;
+}
+
+// ------------------------------------------
+// Selection Styling
+// ------------------------------------------
+
+::selection {
+  background-color: rgba($primary, 0.3);
+  color: $text-primary;
+}
+
+::-moz-selection {
+  background-color: rgba($primary, 0.3);
+  color: $text-primary;
+}
+
+// ------------------------------------------
+// Focus Styles
+// ------------------------------------------
+
+:focus-visible {
+  outline: 2px solid $accent;
+  outline-offset: 2px;
+}
+
+// ------------------------------------------
+// Card Base Styles
+// ------------------------------------------
+
+.card {
+  @include card-base;
+}
+
+.card-hover {
+  @include card-base;
+  @include card-hover;
+}
+
+// ------------------------------------------
+// Modal Base Styles
+// ------------------------------------------
+
+.modal-backdrop {
+  @include modal-backdrop;
+}
+
+.modal-content {
+  @include modal-content;
+}
+
+// ------------------------------------------
+// Apple-specific Optimizations
+// ------------------------------------------
+
+// Fix for iOS 100vh issue
+@supports (height: 100dvh) {
+  html {
+    height: 100dvh;
+  }
+  body {
+    min-height: 100dvh;
+  }
+}
+
+// Safe area insets for notched devices
+body {
+  @include safe-area-inset;
+}
+
+// Smooth scrolling
+html {
+  scroll-behavior: smooth;
+}
+
+// ------------------------------------------
+// Print Styles
+// ------------------------------------------
+
+@media print {
+  body {
+    background-color: white;
+    color: black;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
+
+// ------------------------------------------
+// PrimeNG Theme Overrides
+// ------------------------------------------
+
+.p-component {
+  font-family: $font-family-base;
+}
+
+.p-button {
+  @include button-base;
+  background-color: $primary;
+  color: $text-primary;
+
+  &:hover {
+    background-color: $primary-light;
+  }
+}
+
+.p-inputtext {
+  @include input-base;
+}
+
+.p-card {
+  @include card-base;
+}
+
+.p-dropdown {
+  background-color: $bg-secondary;
+  border: 1px solid $border-color;
+  color: $text-primary;
+}
+
+.p-dropdown-panel {
+  background-color: $bg-card;
+  border: 1px solid $border-color;
+}
+
+.p-dropdown-item {
+  color: $text-secondary;
+
+  &:hover {
+    background-color: $bg-tertiary;
+    color: $text-primary;
+  }
+}
+
+// ------------------------------------------
+// Animations on Page Load
+// ------------------------------------------
+
+.animate-on-load {
+  animation: fadeInUp $transition-slow $easing-default;
+}

@@ -1,0 +1,512 @@
+// ==========================================
+// KEMHA B2B Ecommerce - SCSS Mixins
+// Reusable mixins for common patterns
+// ==========================================
+
+// ------------------------------------------
+// Responsive Breakpoints
+// ------------------------------------------
+
+@mixin respond-above($breakpoint) {
+  @if map-has-key($breakpoints, $breakpoint) {
+    $breakpoint-value: map-get($breakpoints, $breakpoint);
+    @media (min-width: $breakpoint-value) {
+      @content;
+    }
+  } @else {
+    @warn "Unfortunately, no value could be retrieved from `#{$breakpoint}`. "
+        + "Available breakpoints are: #{map-keys($breakpoints)}.";
+  }
+}
+
+@mixin respond-below($breakpoint) {
+  @if map-has-key($breakpoints, $breakpoint) {
+    $breakpoint-value: map-get($breakpoints, $breakpoint);
+    @media (max-width: ($breakpoint-value - 1)) {
+      @content;
+    }
+  } @else {
+    @warn "Unfortunately, no value could be retrieved from `#{$breakpoint}`. "
+        + "Available breakpoints are: #{map-keys($breakpoints)}.";
+  }
+}
+
+@mixin respond-between($lower, $upper) {
+  @if map-has-key($breakpoints, $lower) and map-has-key($breakpoints, $upper) {
+    $lower-breakpoint: map-get($breakpoints, $lower);
+    $upper-breakpoint: map-get($breakpoints, $upper);
+    @media (min-width: $lower-breakpoint) and (max-width: ($upper-breakpoint - 1)) {
+      @content;
+    }
+  } @else {
+    @warn "Your lower or upper breakpoint variable does not exist in the $breakpoints map.";
+  }
+}
+
+// ------------------------------------------
+// Flexbox Utilities
+// ------------------------------------------
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin flex-column-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+// ------------------------------------------
+// Grid Utilities
+// ------------------------------------------
+
+@mixin grid($columns: 1, $gap: $spacing-4) {
+  display: grid;
+  grid-template-columns: repeat($columns, 1fr);
+  gap: $gap;
+}
+
+@mixin grid-auto-fill($min-size: 250px, $gap: $spacing-4) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax($min-size, 1fr));
+  gap: $gap;
+}
+
+// ------------------------------------------
+// Typography
+// ------------------------------------------
+
+@mixin text-truncate($lines: 1) {
+  @if $lines == 1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  } @else {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@mixin heading-1 {
+  font-size: $font-size-5xl;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+  letter-spacing: $letter-spacing-tight;
+}
+
+@mixin heading-2 {
+  font-size: $font-size-4xl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-tight;
+  letter-spacing: $letter-spacing-tight;
+}
+
+@mixin heading-3 {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+}
+
+@mixin heading-4 {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+}
+
+@mixin body-text {
+  font-size: $font-size-base;
+  font-weight: $font-weight-normal;
+  line-height: $line-height-normal;
+}
+
+@mixin small-text {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-normal;
+  line-height: $line-height-normal;
+}
+
+// ------------------------------------------
+// Buttons
+// ------------------------------------------
+
+@mixin button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+  padding: 0 $spacing-4;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+  line-height: 1;
+  border: none;
+  border-radius: $radius-md;
+  cursor: pointer;
+  transition: all $transition-base $easing-default;
+  text-decoration: none;
+  user-select: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@mixin button-variant($bg, $text: $text-primary, $hover-bg: null) {
+  background-color: $bg;
+  color: $text;
+
+  &:hover:not(:disabled) {
+    background-color: if($hover-bg, $hover-bg, lighten($bg, 10%));
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+@mixin button-outline($color: $primary) {
+  background-color: transparent;
+  color: $color;
+  border: 1px solid $color;
+
+  &:hover:not(:disabled) {
+    background-color: rgba($color, 0.1);
+  }
+}
+
+@mixin button-ghost($color: $text-primary) {
+  background-color: transparent;
+  color: $color;
+
+  &:hover:not(:disabled) {
+    background-color: rgba($color, 0.1);
+  }
+}
+
+@mixin button-size($height: $btn-height-md, $padding: $spacing-4) {
+  height: $height;
+  padding: 0 $padding;
+  font-size: if($height == $btn-height-sm, $font-size-sm, if($height == $btn-height-lg, $font-size-lg, $font-size-base));
+}
+
+// ------------------------------------------
+// Inputs
+// ------------------------------------------
+
+@mixin input-base {
+  width: 100%;
+  padding: 0 $spacing-3;
+  font-size: $font-size-base;
+  line-height: 1;
+  background-color: $bg-secondary;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  color: $text-primary;
+  transition: border-color $transition-fast $easing-default, box-shadow $transition-fast $easing-default;
+
+  &::placeholder {
+    color: $text-muted;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba($primary, 0.2);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.is-invalid {
+    border-color: $error;
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba($error, 0.2);
+    }
+  }
+}
+
+@mixin input-size($height: $input-height-md) {
+  height: $height;
+  padding: 0 $spacing-3;
+  font-size: if($height == $input-height-sm, $font-size-sm, if($height == $input-height-lg, $font-size-lg, $font-size-base));
+}
+
+// ------------------------------------------
+// Cards
+// ------------------------------------------
+
+@mixin card-base {
+  background-color: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: $card-border-radius;
+  padding: $card-padding;
+  box-shadow: $shadow-md;
+  transition: box-shadow $transition-base $easing-default, transform $transition-base $easing-default;
+}
+
+@mixin card-hover {
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+  }
+}
+
+// ------------------------------------------
+// Modals
+// ------------------------------------------
+
+@mixin modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: $overlay-medium;
+  backdrop-filter: blur(4px);
+  z-index: $z-modal-backdrop;
+}
+
+@mixin modal-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: $bg-card;
+  border: 1px solid $border-color;
+  border-radius: $modal-border-radius;
+  box-shadow: $shadow-2xl;
+  z-index: $z-modal;
+  max-height: calc(100vh - $spacing-8);
+  overflow-y: auto;
+}
+
+// ------------------------------------------
+// Scrollbar
+// ------------------------------------------
+
+@mixin custom-scrollbar($width: 8px, $track: $bg-secondary, $thumb: $bg-tertiary, $thumb-hover: $border-light) {
+  &::-webkit-scrollbar {
+    width: $width;
+    height: $width;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: $track;
+    border-radius: $radius-full;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $thumb;
+    border-radius: $radius-full;
+
+    &:hover {
+      background: $thumb-hover;
+    }
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: $track;
+  }
+}
+
+// ------------------------------------------
+// Positioning
+// ------------------------------------------
+
+@mixin absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@mixin absolute-full {
+  position: absolute;
+  inset: 0;
+}
+
+@mixin fixed-full {
+  position: fixed;
+  inset: 0;
+}
+
+// ------------------------------------------
+// Utilities
+// ------------------------------------------
+
+@mixin reset-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin no-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+@mixin safe-area-inset($direction: 'bottom') {
+  @if $direction == 'top' {
+    padding-top: env(safe-area-inset-top);
+  } @else if $direction == 'bottom' {
+    padding-bottom: env(safe-area-inset-bottom);
+  } @else if $direction == 'left' {
+    padding-left: env(safe-area-inset-left);
+  } @else if $direction == 'right' {
+    padding-right: env(safe-area-inset-right);
+  } @else {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}
+
+// ------------------------------------------
+// Apple-specific Optimizations
+// ------------------------------------------
+
+@mixin apple-optimized-scroll {
+  -webkit-overflow-scrolling: touch;
+  overflow-scrolling: touch;
+}
+
+@mixin hardware-acceleration {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+@mixin backdrop-blur($amount: 10px) {
+  backdrop-filter: blur($amount);
+  -webkit-backdrop-filter: blur($amount);
+}
+
+// ------------------------------------------
+// Animation Utilities
+// ------------------------------------------
+
+@mixin animation-fade-in($duration: $transition-base) {
+  animation: fadeIn $duration $easing-default;
+}
+
+@mixin animation-slide-up($duration: $transition-slow) {
+  animation: slideUp $duration $easing-default;
+}
+
+@mixin animation-slide-down($duration: $transition-slow) {
+  animation: slideDown $duration $easing-default;
+}
+
+@mixin animation-scale-in($duration: $transition-base) {
+  animation: scaleIn $duration $easing-bounce;
+}
+
+@mixin animation-pulse($duration: 2s) {
+  animation: pulse $duration $easing-default infinite;
+}
+
+// ------------------------------------------
+// Glow Effects
+// ------------------------------------------
+
+@mixin glow($color: $primary, $size: 20px, $opacity: 0.3) {
+  box-shadow: 0 0 $size rgba($color, $opacity);
+}
+
+@mixin glow-hover($color: $primary, $size: 30px, $opacity: 0.5) {
+  transition: box-shadow $transition-base $easing-default;
+
+  &:hover {
+    box-shadow: 0 0 $size rgba($color, $opacity);
+  }
+}
+
+// ------------------------------------------
+// Gradient Backgrounds
+// ------------------------------------------
+
+@mixin gradient-primary {
+  background: linear-gradient(135deg, $primary-dark, $primary, $accent);
+}
+
+@mixin gradient-dark {
+  background: linear-gradient(180deg, $bg-secondary, $bg-primary);
+}
+
+@mixin gradient-radial($color: $primary) {
+  background: radial-gradient(circle at center, rgba($color, 0.2) 0%, transparent 70%);
+}
+
+// ------------------------------------------
+// Responsive Image
+// ------------------------------------------
+
+@mixin responsive-image {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+// ------------------------------------------
+// Loading States
+// ------------------------------------------
+
+@mixin skeleton-loading {
+  background: linear-gradient(
+    90deg,
+    $bg-tertiary 0%,
+    $bg-elevated 50%,
+    $bg-tertiary 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonLoading 1.5s ease-in-out infinite;
+}
+
+// ------------------------------------------
+// Container
+// ------------------------------------------
+
+@mixin container($max-width: $container-xl) {
+  width: 100%;
+  max-width: $max-width;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: $spacing-4;
+  padding-right: $spacing-4;
+
+  @include respond-above(sm) {
+    padding-left: $spacing-6;
+    padding-right: $spacing-6;
+  }
+}

@@ -1,0 +1,288 @@
+// ==========================================
+// KEMHA B2B Ecommerce - Theme Variables
+// Dark Purple Theme
+// ==========================================
+
+// ------------------------------------------
+// Color Palette
+// ------------------------------------------
+
+// Primary Colors (Purple)
+$primary: #6b21a8;
+$primary-light: #7c3aed;
+$primary-lighter: #a855f7;
+$primary-dark: #4c1d95;
+$primary-darker: #3b0d6b;
+
+// Accent Colors
+$accent: #a855f7;
+$accent-light: #c084fc;
+$accent-lighter: #d8b4fe;
+$accent-dark: #9333ea;
+
+// Background Colors
+$bg-primary: #0f0f23;
+$bg-secondary: #1a1a2e;
+$bg-tertiary: #252542;
+$bg-elevated: #2d2d4a;
+$bg-card: #1e1e35;
+
+// Text Colors
+$text-primary: #ffffff;
+$text-secondary: #a1a1aa;
+$text-muted: #71717a;
+$text-disabled: #52525b;
+
+// Semantic Colors
+$success: #10b981;
+$success-light: #34d399;
+$success-dark: #059669;
+
+$warning: #f59e0b;
+$warning-light: #fbbf24;
+$warning-dark: #d97706;
+
+$error: #ef4444;
+$error-light: #f87171;
+$error-dark: #dc2626;
+
+$info: #3b82f6;
+$info-light: #60a5fa;
+$info-dark: #2563eb;
+
+// Border Colors
+$border-color: rgba(255, 255, 255, 0.1);
+$border-light: rgba(255, 255, 255, 0.15);
+$border-dark: rgba(255, 255, 255, 0.05);
+
+// Overlay
+$overlay-light: rgba(15, 15, 35, 0.8);
+$overlay-medium: rgba(15, 15, 35, 0.9);
+$overlay-dark: rgba(0, 0, 0, 0.95);
+
+// ------------------------------------------
+// Typography
+// ------------------------------------------
+
+// Font Families
+$font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-family-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-family-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+
+// Font Sizes
+$font-size-xs: 12px;
+$font-size-sm: 14px;
+$font-size-base: 16px;
+$font-size-lg: 18px;
+$font-size-xl: 20px;
+$font-size-2xl: 24px;
+$font-size-3xl: 30px;
+$font-size-4xl: 36px;
+$font-size-5xl: 48px;
+$font-size-6xl: 60px;
+
+// Font Weights
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-extrabold: 800;
+
+// Line Heights
+$line-height-tight: 1.2;
+$line-height-snug: 1.4;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.6;
+$line-height-loose: 2;
+
+// Letter Spacing
+$letter-spacing-tighter: -0.05em;
+$letter-spacing-tight: -0.025em;
+$letter-spacing-normal: 0;
+$letter-spacing-wide: 0.025em;
+$letter-spacing-wider: 0.05em;
+$letter-spacing-widest: 0.1em;
+
+// ------------------------------------------
+// Spacing Scale
+// ------------------------------------------
+
+$spacing-0: 0;
+$spacing-1: 4px;
+$spacing-2: 8px;
+$spacing-3: 12px;
+$spacing-4: 16px;
+$spacing-5: 20px;
+$spacing-6: 24px;
+$spacing-8: 32px;
+$spacing-10: 40px;
+$spacing-12: 48px;
+$spacing-16: 64px;
+$spacing-20: 80px;
+$spacing-24: 96px;
+$spacing-32: 128px;
+
+// ------------------------------------------
+// Border Radius
+// ------------------------------------------
+
+$radius-none: 0;
+$radius-sm: 4px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-xl: 16px;
+$radius-2xl: 24px;
+$radius-3xl: 32px;
+$radius-full: 9999px;
+
+// ------------------------------------------
+// Shadows
+// ------------------------------------------
+
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.15), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.15);
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+$shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+
+// Theme-specific glow effects
+$glow-primary: 0 0 20px rgba(107, 33, 168, 0.3);
+$glow-accent: 0 0 20px rgba(168, 85, 247, 0.4);
+$glow-success: 0 0 20px rgba(16, 185, 129, 0.3);
+$glow-error: 0 0 20px rgba(239, 68, 68, 0.3);
+
+// ------------------------------------------
+// Transitions
+// ------------------------------------------
+
+$transition-fast: 150ms;
+$transition-base: 250ms;
+$transition-slow: 350ms;
+$transition-slower: 500ms;
+
+$easing-default: cubic-bezier(0.4, 0, 0.2, 1);
+$easing-in: cubic-bezier(0.4, 0, 1, 1);
+$easing-out: cubic-bezier(0, 0, 0.2, 1);
+$easing-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+$easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+// ------------------------------------------
+// Z-Index Scale
+// ------------------------------------------
+
+$z-dropdown: 1000;
+$z-sticky: 1020;
+$z-fixed: 1030;
+$z-modal-backdrop: 1040;
+$z-modal: 1050;
+$z-popover: 1060;
+$z-tooltip: 1070;
+$z-toast: 1080;
+
+// ------------------------------------------
+// Breakpoints
+// ------------------------------------------
+
+$breakpoint-xs: 480px;
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-2xl: 1536px;
+
+// Breakpoints map for responsive mixins
+$breakpoints: (
+  'xs': $breakpoint-xs,
+  'sm': $breakpoint-sm,
+  'md': $breakpoint-md,
+  'lg': $breakpoint-lg,
+  'xl': $breakpoint-xl,
+  '2xl': $breakpoint-2xl,
+);
+
+// ------------------------------------------
+// Container Widths
+// ------------------------------------------
+
+$container-sm: 640px;
+$container-md: 768px;
+$container-lg: 1024px;
+$container-xl: 1280px;
+$container-2xl: 1536px;
+
+// ------------------------------------------
+// Component-specific Variables
+// ------------------------------------------
+
+// Button
+$btn-height-sm: 32px;
+$btn-height-md: 40px;
+$btn-height-lg: 48px;
+$btn-height-xl: 56px;
+
+// Input
+$input-height-sm: 32px;
+$input-height-md: 40px;
+$input-height-lg: 48px;
+
+// Card
+$card-padding: 24px;
+$card-border-radius: $radius-lg;
+
+// Modal
+$modal-border-radius: $radius-xl;
+$modal-max-width: 600px;
+$modal-max-width-lg: 900px;
+
+// Sidebar
+$sidebar-width: 280px;
+$sidebar-width-collapsed: 64px;
+
+// Header
+$header-height: 64px;
+$header-height-mobile: 56px;
+
+// ------------------------------------------
+// CSS Custom Properties (for JS access)
+// ------------------------------------------
+
+:root {
+  // Colors
+  --color-primary: #{$primary};
+  --color-primary-light: #{$primary-light};
+  --color-primary-dark: #{$primary-dark};
+  --color-accent: #{$accent};
+  --color-accent-light: #{$accent-light};
+  --color-bg-primary: #{$bg-primary};
+  --color-bg-secondary: #{$bg-secondary};
+  --color-bg-tertiary: #{$bg-tertiary};
+  --color-text-primary: #{$text-primary};
+  --color-text-secondary: #{$text-secondary};
+  --color-text-muted: #{$text-muted};
+  --color-success: #{$success};
+  --color-warning: #{$warning};
+  --color-error: #{$error};
+  --color-info: #{$info};
+
+  // Spacing
+  --spacing-1: #{$spacing-1};
+  --spacing-2: #{$spacing-2};
+  --spacing-3: #{$spacing-3};
+  --spacing-4: #{$spacing-4};
+  --spacing-6: #{$spacing-6};
+  --spacing-8: #{$spacing-8};
+  --spacing-12: #{$spacing-12};
+
+  // Border Radius
+  --radius-sm: #{$radius-sm};
+  --radius-md: #{$radius-md};
+  --radius-lg: #{$radius-lg};
+  --radius-xl: #{$radius-xl};
+
+  // Transitions
+  --transition-fast: #{$transition-fast};
+  --transition-base: #{$transition-base};
+  --transition-slow: #{$transition-slow};
+  --easing-default: #{$easing-default};
+}
