@@ -9,7 +9,6 @@ import {
   computed,
   input,
   model,
-  output,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -164,8 +163,8 @@ export class AppPaginationComponent {
   readonly totalItems = input.required<number>();
   readonly pageSizeOptions = input<number[]>([]);
 
-  readonly pageChange = output<number>();
-  readonly pageSizeChange = output<number>();
+  // NOTE: model() auto-creates `pageChange`/`pageSizeChange` outputs,
+  // so no explicit output() declarations are needed here.
 
   protected readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.totalItems() / this.pageSize()))
@@ -204,15 +203,12 @@ export class AppPaginationComponent {
   protected goTo(p: number): void {
     const clamped = Math.min(Math.max(1, p), this.totalPages());
     if (clamped !== this.page()) {
-      this.page.set(clamped);
-      this.pageChange.emit(clamped);
+      this.page.set(clamped); // emits pageChange automatically
     }
   }
 
   protected onPageSizeChange(size: number): void {
-    this.pageSize.set(size);
-    this.page.set(1);
-    this.pageSizeChange.emit(size);
-    this.pageChange.emit(1);
+    this.pageSize.set(size); // emits pageSizeChange automatically
+    this.page.set(1); // emits pageChange(1) automatically
   }
 }

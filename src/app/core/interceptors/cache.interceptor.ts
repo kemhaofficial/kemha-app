@@ -8,9 +8,11 @@ import {
   HttpHandler,
   HttpInterceptor,
   HttpRequest,
+  HttpResponse,
 } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Observable, of } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { getEnvironment } from '../../config/app.config';
 
 interface CacheEntry {
@@ -52,8 +54,8 @@ export class CacheInterceptor implements HttpInterceptor {
     console.log(`[Cache] MISS: ${req.url}`);
 
     return next.handle(req).pipe(
-      tap((event) => {
-        if (event.type === 4) { // HttpResponse
+      tap((event: HttpEvent<any>) => {
+        if (event instanceof HttpResponse) {
           this.addToCache(cacheKey, event);
         }
       })
@@ -93,7 +95,9 @@ export class CacheInterceptor implements HttpInterceptor {
     if (this.cache.size >= this.maxCacheSize) {
       // Remove oldest entry (FIFO)
       const firstKey = this.cache.keys().next().value;
-      this.cache.delete(firstKey);
+      if (firstKey !== undefined) {
+        this.cache.delete(firstKey);
+      }
     }
 
     this.cache.set(key, {

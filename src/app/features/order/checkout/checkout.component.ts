@@ -1,0 +1,591 @@
+// ==========================================
+// KEMHA - Checkout Component
+// Checkout form: contact, shipping addresses (FormArray), payment,
+// order summary, place-order mock flow
+// ==========================================
+
+import { CurrencyPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { AppState, CartActions, selectCartItems } from '../../../store';
+import { CanComponentDeactivate } from '../../../core/guards';
+import { NotificationService } from '../../../core/services';
+import { HeaderComponent } from '../../../layout/header/header.component';
+import { FooterComponent } from '../../../layout/footer/footer.component';
+import { AppButtonComponent } from '../../../shared';
+import { OrderSummaryComponent } from '../order-summary/order-summary.component';
+
+/** Custom validator: postal code must be 5 digits or ZIP+4 */
+function postalCodeValidator(control: AbstractControl): ValidationErrors | null {
+  const value = control.value as string;
+  if (!value) {
+    return null; // required() handles empties
+  }
+  return /^\d{5}(-\d{4})?$/.test(value) ? null : { invalidPostalCode: true };
+}
+
+/** Custom validator: address line can't be only whitespace/punctuation */
+function meaningfulTextValidator(control: AbstractControl): ValidationErrors | null {
+  const value = (control.value as string)?.trim() ?? '';
+  if (!value) {
+    return null;
+  }
+  return /[a-zA-Z0-9]/.test(value) ? null : { meaninglessText: true };
+}
+
+interface CheckoutForm {
+  email: string;
+  company: string;
+  addresses: unknown[];
+  paymentMethod: string;
+  notes: string;
+}
+
+@Component({
+  selector: 'app-checkout',
+  standalone: true,
+  imports: [
+    CurrencyPipe,
+    RouterLink,
+    ReactiveFormsModule,
+    HeaderComponent,
+    FooterComponent,
+    AppButtonComponent,
+    OrderSummaryComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="checkout-page">
+      <app-header />
+
+      <main class="checkout-page__main">
+        <h1 class="checkout-page__title">Checkout</h1>
+
+        @if (items().length === 0) {
+          <div class="checkout-page__empty">
+            <h2>Your cart is empty</h2>
+            <p>Add some products before checking out.</p>
+            <a routerLink="/products" class="checkout-page__empty-btn">Browse Products</a>
+          </div>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="placeOrder()" class="checkout-page__layout">
+            <div class="checkout-page__form">
+              <!-- Contact -->
+              <section class="checkout-section">
+                <h2 class="checkout-section__title">Contact Information</h2>
+
+                <div class="checkout-field">
+                  <label for="email">Email *</label>
+                  <input
+                    id="email"
+                    type="email"
+                    formControlName="email"
+                    placeholder="you@company.com"
+                    [class.checkout-field--invalid]="email.invalid && email.touched"
+                  />
+                  @if (email.invalid && email.touched) {
+                    <span class="checkout-field__error">
+                      {{ email.errors?.['required'] ? 'Email is required' : 'Enter a valid email' }}
+                    </span>
+                  }
+                </div>
+
+                <div class="checkout-field">
+                  <label for="company">Company Name</label>
+                  <input id="company" type="text" formControlName="company" placeholder="Acme Corp" />
+                </div>
+              </section>
+
+              <!-- Shipping Addresses (FormArray) -->
+              <section class="checkout-section">
+                <div class="checkout-section__header">
+                  <h2 class="checkout-section__title">Shipping Addresses</h2>
+                  <button type="button" class="checkout-section__add" (click)="addAddress()">
+                    + Add Address
+                  </button>
+                </div>
+
+                <div formArrayName="addresses" class="checkout-addresses">
+                  @for (address of addresses.controls; track $index; let i = $index) {
+                    <fieldset class="checkout-address" [formGroupName]="i">
+                      <legend class="checkout-address__legend">Address {{ i + 1 }}</legend>
+
+                      <div class="checkout-address__row">
+                        <div class="checkout-field">
+                          <label [for]="'firstName' + i">First Name *</label>
+                          <input [id]="'firstName' + i" formControlName="firstName" />
+                        </div>
+                        <div class="checkout-field">
+                          <label [for]="'lastName' + i">Last Name *</label>
+                          <input [id]="'lastName' + i" formControlName="lastName" />
+                        </div>
+                      </div>
+
+                      <div class="checkout-field">
+                        <label [for]="'address1' + i">Address Line 1 *</label>
+                        <input
+                          [id]="'address1' + i"
+                          formControlName="address1"
+                          [class.checkout-field--invalid]="addressInvalid(i, 'address1')"
+                        />
+                        @if (addressInvalid(i, 'address1')) {
+                          <span class="checkout-field__error">Street address is required</span>
+                        }
+                      </div>
+
+                      <div class="checkout-field">
+                        <label [for]="'address2' + i">Address Line 2</label>
+                        <input [id]="'address2' + i" formControlName="address2" />
+                      </div>
+
+                      <div class="checkout-address__row">
+                        <div class="checkout-field">
+                          <label [for]="'city' + i">City *</label>
+                          <input [id]="'city' + i" formControlName="city" />
+                        </div>
+                        <div class="checkout-field">
+                          <label [for]="'state' + i">State *</label>
+                          <input [id]="'state' + i" formControlName="state" />
+                        </div>
+                        <div class="checkout-field">
+                          <label [for]="'zip' + i">ZIP Code *</label>
+                          <input
+                            [id]="'zip' + i"
+                            formControlName="zip"
+                            placeholder="12345"
+                            maxlength="10"
+                            [class.checkout-field--invalid]="addressInvalid(i, 'zip')"
+                          />
+                          @if (addressInvalid(i, 'zip')) {
+                            <span class="checkout-field__error">
+                              {{ addresses.at(i).get('zip')?.errors?.['invalidPostalCode']
+                                ? 'ZIP must be 5 digits (or ZIP+4)'
+                                : 'ZIP is required' }}
+                            </span>
+                          }
+                        </div>
+                      </div>
+
+                      <div class="checkout-field">
+                        <label [for]="'country' + i">Country *</label>
+                        <input [id]="'country' + i" formControlName="country" />
+                      </div>
+
+                      @if (addresses.length > 1) {
+                        <button
+                          type="button"
+                          class="checkout-address__remove"
+                          (click)="removeAddress(i)"
+                        >
+                          Remove this address
+                        </button>
+                      }
+                    </fieldset>
+                  }
+                </div>
+              </section>
+
+              <!-- Payment -->
+              <section class="checkout-section">
+                <h2 class="checkout-section__title">Payment Method</h2>
+
+                <div class="checkout-payment">
+                  <label class="checkout-payment__option">
+                    <input type="radio" formControlName="paymentMethod" value="card" />
+                    <span>Credit / Debit Card</span>
+                  </label>
+                  <label class="checkout-payment__option">
+                    <input type="radio" formControlName="paymentMethod" value="invoice" />
+                    <span>Invoice (Net 30)</span>
+                  </label>
+                  <label class="checkout-payment__option">
+                    <input type="radio" formControlName="paymentMethod" value="wire" />
+                    <span>Wire Transfer</span>
+                  </label>
+                </div>
+                <p class="checkout-section__note">
+                  Card payments are processed securely via Stripe (integration in Step 4.4).
+                </p>
+              </section>
+
+              <!-- Notes -->
+              <section class="checkout-section">
+                <h2 class="checkout-section__title">Order Notes</h2>
+                <textarea
+                  formControlName="notes"
+                  rows="3"
+                  placeholder="Delivery instructions, PO number, etc."
+                ></textarea>
+              </section>
+
+              <app-button
+                type="submit"
+                variant="primary"
+                size="lg"
+                [loading]="isPlacingOrder()"
+                [disabled]="form.invalid"
+                class="checkout-page__submit"
+              >
+                Place Order
+              </app-button>
+              @if (form.invalid && form.touched) {
+                <p class="checkout-page__form-error">
+                  Please complete all required fields correctly.
+                </p>
+              }
+            </div>
+
+            <app-order-summary [items]="items()" />
+          </form>
+        }
+      </main>
+
+      <app-footer />
+    </div>
+  `,
+  styles: `
+    .checkout-page {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .checkout-page__main {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    .checkout-page__title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--kemha-text-primary);
+      margin-bottom: 28px;
+    }
+
+    .checkout-page__empty {
+      text-align: center;
+      padding: 100px 20px;
+      color: var(--kemha-text-secondary);
+    }
+    .checkout-page__empty h2 {
+      color: var(--kemha-text-primary);
+      margin-bottom: 8px;
+    }
+    .checkout-page__empty-btn {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 13px 32px;
+      font-weight: 600;
+      color: var(--kemha-text-primary);
+      background: var(--kemha-primary);
+      border-radius: var(--kemha-radius-full);
+      text-decoration: none;
+    }
+
+    .checkout-page__layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .checkout-page__form {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .checkout-section {
+      background: var(--kemha-bg-card);
+      border: 1px solid var(--kemha-border);
+      border-radius: var(--kemha-radius-lg);
+      padding: 24px;
+    }
+
+    .checkout-section__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .checkout-section__title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--kemha-text-primary);
+      margin-bottom: 18px;
+    }
+    .checkout-section__header .checkout-section__title {
+      margin-bottom: 0;
+    }
+
+    .checkout-section__add {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--kemha-accent-light);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .checkout-section__add:hover {
+      text-decoration: underline;
+    }
+
+    .checkout-section__note {
+      font-size: 12px;
+      color: var(--kemha-text-muted);
+      margin-top: 12px;
+    }
+
+    .checkout-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+    .checkout-field:last-child {
+      margin-bottom: 0;
+    }
+
+    .checkout-field label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--kemha-text-secondary);
+    }
+
+    .checkout-field input,
+    .checkout-field textarea {
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--kemha-text-primary);
+      background: var(--kemha-bg-secondary);
+      border: 1px solid var(--kemha-border);
+      border-radius: var(--kemha-radius-md);
+      transition: border-color var(--kemha-transition-fast);
+    }
+    .checkout-field input:focus,
+    .checkout-field textarea:focus {
+      outline: none;
+      border-color: var(--kemha-primary-light);
+    }
+    .checkout-field--invalid {
+      border-color: var(--kemha-error) !important;
+    }
+
+    .checkout-field__error {
+      font-size: 12px;
+      color: var(--kemha-error);
+    }
+
+    .checkout-addresses {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .checkout-address {
+      border: 1px solid var(--kemha-border);
+      border-radius: var(--kemha-radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .checkout-address__legend {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--kemha-text-secondary);
+      padding: 0 6px;
+    }
+
+    .checkout-address__row {
+      display: flex;
+      gap: 12px;
+    }
+    .checkout-address__row .checkout-field {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .checkout-address__remove {
+      align-self: flex-start;
+      margin-top: 8px;
+      background: none;
+      border: none;
+      font-size: 13px;
+      color: var(--kemha-error);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .checkout-payment {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checkout-payment__option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--kemha-border);
+      border-radius: var(--kemha-radius-md);
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--kemha-text-secondary);
+      transition: border-color var(--kemha-transition-fast);
+    }
+    .checkout-payment__option:has(input:checked) {
+      border-color: var(--kemha-primary-light);
+      color: var(--kemha-text-primary);
+    }
+    .checkout-payment__option input {
+      accent-color: var(--kemha-primary-light);
+    }
+
+    .checkout-page__submit {
+      align-self: flex-start;
+      min-width: 220px;
+    }
+
+    .checkout-page__form-error {
+      font-size: 13px;
+      color: var(--kemha-error);
+    }
+
+    @media (max-width: 900px) {
+      .checkout-page__layout {
+        grid-template-columns: 1fr;
+      }
+      .checkout-address__row {
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+  `,
+})
+export class CheckoutComponent implements OnInit, CanComponentDeactivate {
+  private readonly fb = inject(FormBuilder);
+  private readonly store = inject(Store<AppState>);
+  private readonly router = inject(Router);
+  private readonly notifications = inject(NotificationService);
+
+  protected readonly items = this.store.selectSignal(selectCartItems);
+  protected readonly isPlacingOrder = signal(false);
+
+  protected readonly form = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    company: [''],
+    addresses: this.fb.array([this.createAddressGroup()]),
+    paymentMethod: ['card', Validators.required],
+    notes: [''],
+  });
+
+  ngOnInit(): void {
+    if (this.items().length === 0) {
+      this.router.navigate(['/cart']);
+    }
+  }
+
+  // ==========================================
+  // Form helpers
+  // ==========================================
+
+  protected get addresses(): FormArray {
+    return this.form.get('addresses') as FormArray;
+  }
+
+  protected get email() {
+    return this.form.get('email')!;
+  }
+
+  private createAddressGroup(): FormGroup {
+    return this.fb.group({
+      firstName: ['', [Validators.required, meaningfulTextValidator]],
+      lastName: ['', [Validators.required, meaningfulTextValidator]],
+      address1: ['', [Validators.required, meaningfulTextValidator]],
+      address2: [''],
+      city: ['', Validators.required],
+      state: ['', Validators.required],
+      zip: ['', [Validators.required, postalCodeValidator]],
+      country: ['United States', Validators.required],
+    });
+  }
+
+  protected addAddress(): void {
+    this.addresses.push(this.createAddressGroup());
+    this.form.markAsDirty();
+  }
+
+  protected removeAddress(index: number): void {
+    this.addresses.removeAt(index);
+    this.form.markAsDirty();
+  }
+
+  protected addressInvalid(index: number, field: string): boolean {
+    const control = this.addresses.at(index).get(field);
+    return !!(control?.invalid && control.touched);
+  }
+
+  // ==========================================
+  // Order placement (mock until payment integration)
+  // ==========================================
+
+  protected placeOrder(): void {
+    if (this.form.invalid || this.isPlacingOrder()) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.isPlacingOrder.set(true);
+
+    // TODO: Step 4.4 — replace with real order API + Stripe payment
+    setTimeout(() => {
+      const orderId = `ORD-${Date.now().toString(36).toUpperCase()}`;
+      this.store.dispatch(CartActions.clearCart());
+      this.notifications.success(`Order ${orderId} placed successfully!`, {
+        title: 'Order Confirmed',
+      });
+      this.isPlacingOrder.set(false);
+      this.form.reset();
+      this.router.navigate(['/payment/success'], {
+        queryParams: { orderId },
+      });
+    }, 1200);
+  }
+
+  // ==========================================
+  // CanDeactivate — warn on unsaved changes
+  // ==========================================
+
+  canDeactivate(): boolean {
+    if (!this.form.dirty) {
+      return true;
+    }
+    return confirm('You have unsaved checkout details. Leave anyway?');
+  }
+}

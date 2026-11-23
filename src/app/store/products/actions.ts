@@ -9,8 +9,16 @@ export const ProductsActions = createActionGroup({
   source: 'Products',
   events: {
     loadProducts: emptyProps(),
-    loadProductsSuccess: props<{ products: Product[] }>(),
+    loadProductsSuccess: props<{ products: Product[]; hasMore: boolean }>(),
     loadProductsFailure: props<{ error: string }>(),
+
+    loadMoreProducts: emptyProps(),
+    loadMoreProductsSuccess: props<{
+      products: Product[];
+      page: number;
+      hasMore: boolean;
+    }>(),
+    loadMoreProductsFailure: props<{ error: string }>(),
 
     loadProduct: props<{ id: number }>(),
     loadProductSuccess: props<{ product: Product }>(),

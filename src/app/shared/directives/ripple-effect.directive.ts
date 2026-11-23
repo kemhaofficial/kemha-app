@@ -38,12 +38,13 @@ export class RippleEffectDirective implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    // Set position relative if not already set
-    const position = this.renderer.getStyle(
-      this.el.nativeElement,
-      'position'
-    );
-    if (position !== 'relative' && position !== 'absolute') {
+    // Set position relative if not already set (Renderer2 has no getStyle)
+    const inlinePosition = this.el.nativeElement.style.position;
+    const computed =
+      typeof window !== 'undefined'
+        ? window.getComputedStyle(this.el.nativeElement).position
+        : inlinePosition;
+    if (computed !== 'relative' && computed !== 'absolute') {
       this.renderer.setStyle(this.el.nativeElement, 'position', 'relative');
     }
 
@@ -109,7 +110,7 @@ export class RippleEffectDirective implements OnInit, OnDestroy {
   ngOnDestroy() {
     // Clean up any remaining ripples
     const ripples = this.el.nativeElement.querySelectorAll('.ripple');
-    Array.from(ripples).forEach((ripple: HTMLElement) => {
+    Array.from(ripples).forEach((ripple) => {
       this.renderer.removeChild(this.el.nativeElement, ripple);
     });
   }

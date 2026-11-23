@@ -1,0 +1,155 @@
+// ==========================================
+// KEMHA - Payment Success Component (Placeholder)
+// Shown after order placement until Stripe flow lands
+// ==========================================
+
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { HeaderComponent } from '../../../layout/header/header.component';
+import { FooterComponent } from '../../../layout/footer/footer.component';
+import { AppButtonComponent } from '../../../shared';
+
+@Component({
+  selector: 'app-payment-success',
+  standalone: true,
+  imports: [RouterLink, HeaderComponent, FooterComponent, AppButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="success-page">
+      <app-header />
+
+      <main class="success-page__main">
+        <div class="success-card">
+          <div class="success-card__icon">✓</div>
+          <h1 class="success-card__title">Order Confirmed!</h1>
+          <p class="success-card__text">
+            Thank you for your order. We've received it and will process it
+            shortly. A confirmation email is on its way.
+          </p>
+
+          @if (orderId()) {
+            <p class="success-card__order-id">Order ID: <strong>{{ orderId() }}</strong></p>
+          }
+
+          <div class="success-card__actions">
+            <a routerLink="/products" class="success-card__btn success-card__btn--primary">
+              Continue Shopping
+            </a>
+            <a routerLink="/" class="success-card__btn success-card__btn--ghost">
+              Back to Home
+            </a>
+          </div>
+        </div>
+      </main>
+
+      <app-footer />
+    </div>
+  `,
+  styles: `
+    .success-page {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .success-page__main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px;
+    }
+
+    .success-card {
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      background: var(--kemha-bg-card);
+      border: 1px solid var(--kemha-border);
+      border-radius: var(--kemha-radius-xl);
+      padding: 48px 32px;
+    }
+
+    .success-card__icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: #fff;
+      background: var(--kemha-success);
+      border-radius: 50%;
+      animation: success-pop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes success-pop {
+      from { transform: scale(0); }
+      to { transform: scale(1); }
+    }
+
+    .success-card__title {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--kemha-text-primary);
+      margin-bottom: 12px;
+    }
+
+    .success-card__text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--kemha-text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .success-card__order-id {
+      font-size: 14px;
+      color: var(--kemha-text-muted);
+      margin-bottom: 28px;
+    }
+    .success-card__order-id strong {
+      color: var(--kemha-accent-light);
+    }
+
+    .success-card__actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .success-card__btn {
+      display: inline-block;
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--kemha-radius-full);
+      text-decoration: none;
+      transition: all var(--kemha-transition-fast);
+    }
+
+    .success-card__btn--primary {
+      color: var(--kemha-text-primary);
+      background: var(--kemha-primary);
+    }
+    .success-card__btn--primary:hover {
+      background: var(--kemha-primary-light);
+    }
+
+    .success-card__btn--ghost {
+      color: var(--kemha-text-secondary);
+      border: 1px solid var(--kemha-border);
+    }
+    .success-card__btn--ghost:hover {
+      color: var(--kemha-text-primary);
+      border-color: var(--kemha-border-light);
+    }
+  `,
+})
+export class PaymentSuccessComponent {
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly orderId = () =>
+    this.route.snapshot.queryParamMap.get('orderId');
+}

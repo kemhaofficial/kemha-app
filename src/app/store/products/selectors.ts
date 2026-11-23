@@ -55,3 +55,18 @@ export const selectProductCount = createSelector(
   selectProductsState,
   productsEntitySelectors.selectTotal
 );
+
+export const selectProductsPage = createSelector(
+  selectProductsState,
+  (state) => state.page
+);
+
+export const selectProductsHasMore = createSelector(
+  selectProductsState,
+  (state) => state.hasMore
+);
+
+export const selectProductsCategories = createSelector(
+  selectAllProducts,
+  (products) => [...new Set(products.map((p) => p.category))].sort()
+);

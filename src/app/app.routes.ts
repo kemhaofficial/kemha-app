@@ -4,8 +4,7 @@
 // ==========================================
 
 import { Routes } from '@angular/router';
-// Guards will be uncommented after components are created in later steps
-// import { authGuard, canDeactivateGuard, roleGuard } from './core/guards';
+import { canDeactivateGuard } from './core/guards';
 
 // Route transitions will be configured with animations
 // Guards are commented out until components and services are implemented
@@ -64,7 +63,7 @@ export const routes: Routes = [
       animation: 'fadeIn',
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
-    // canDeactivate: [canDeactivateGuard], // Uncomment after component implementation
+    canDeactivate: [canDeactivateGuard],
   },
 
   // ==========================================

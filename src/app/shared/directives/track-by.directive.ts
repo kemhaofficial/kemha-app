@@ -5,6 +5,8 @@
 // Usage: <li *ngFor="let item of items; trackBy: trackByPropertyFactory('uuid')">{{ item.name }}</li>
 // ==========================================
 
+import { Directive, Input } from '@angular/core';
+
 // Helper function: Track by 'id' property
 export const trackById = <T extends { id: any }>(index: number, item: T) => {
   return item.id;

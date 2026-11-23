@@ -17,11 +17,13 @@ export const productsReducer = createReducer(
 
   on(
     ProductsActions.loadProductsSuccess,
-    (state, { products }): ProductsState =>
+    (state, { products, hasMore }): ProductsState =>
       productsAdapter.setAll(products, {
         ...state,
         isLoading: false,
         error: null,
+        page: 1,
+        hasMore,
       })
   ),
 
@@ -29,6 +31,32 @@ export const productsReducer = createReducer(
     ...state,
     isLoading: false,
     error,
+    hasMore: false,
+  })),
+
+  on(ProductsActions.loadMoreProducts, (state): ProductsState => ({
+    ...state,
+    isLoading: true,
+    error: null,
+  })),
+
+  on(
+    ProductsActions.loadMoreProductsSuccess,
+    (state, { products, page, hasMore }): ProductsState =>
+      productsAdapter.addMany(products, {
+        ...state,
+        isLoading: false,
+        error: null,
+        page,
+        hasMore,
+      })
+  ),
+
+  on(ProductsActions.loadMoreProductsFailure, (state, { error }): ProductsState => ({
+    ...state,
+    isLoading: false,
+    error,
+    hasMore: false,
   })),
 
   on(ProductsActions.loadProduct, (state): ProductsState => ({

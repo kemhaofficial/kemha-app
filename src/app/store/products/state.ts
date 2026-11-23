@@ -21,6 +21,10 @@ export interface ProductsState extends EntityState<Product> {
   isLoading: boolean;
   error: string | null;
   selectedProductId: number | null;
+  /** Current page of loaded results (1-based) */
+  page: number;
+  /** Whether more pages can be fetched */
+  hasMore: boolean;
 }
 
 export const productsAdapter = createEntityAdapter<Product>({
@@ -35,4 +39,6 @@ export const initialProductsState: ProductsState =
     isLoading: false,
     error: null,
     selectedProductId: null,
+    page: 1,
+    hasMore: true,
   });

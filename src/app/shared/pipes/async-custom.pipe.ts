@@ -5,7 +5,7 @@
 // Usage: {{ signal$ | asyncCustom }}
 // ==========================================
 
-import { Pipe, PipeTransform, NgZone, inject, Signal } from '@angular/core';
+import { Pipe, PipeTransform, NgZone, OnDestroy, inject, Signal } from '@angular/core';
 import { Observable, Subscription, isObservable } from 'rxjs';
 
 @Pipe({
