@@ -3,17 +3,20 @@
 // Landing page: header, hero carousel, categories, featured products, footer
 // ==========================================
 
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
 import { HeaderComponent } from '../../layout/header/header.component';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { CarouselComponent, CarouselSlide } from './carousel/carousel.component';
-import { CurrencyPipe } from '@angular/common';
-import {
-  AppButtonComponent,
-  AppCardComponent,
-  FadeInComponent,
-} from '../../shared';
+import { AppState, ProductsActions, selectAllProducts } from '../../store';
+import { FadeInComponent } from '../../shared';
+import { ProductCardComponent } from '../products/product-card/product-card.component';
 
 interface Category {
   name: string;
@@ -22,25 +25,16 @@ interface Category {
   gradient: string;
 }
 
-interface FeaturedProduct {
-  name: string;
-  sku: string;
-  price: number;
-  gradient: string;
-}
-
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [
     RouterLink,
-    CurrencyPipe,
     HeaderComponent,
     FooterComponent,
     CarouselComponent,
-    AppButtonComponent,
-    AppCardComponent,
     FadeInComponent,
+    ProductCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -84,26 +78,9 @@ interface FeaturedProduct {
           </app-fade-in>
 
           <div class="product-grid">
-            @for (product of featuredProducts; track product.sku; let i = $index) {
+            @for (product of featuredProducts(); track product.id; let i = $index) {
               <app-fade-in [delay]="i * 80">
-                <app-card>
-                  <div class="product-card">
-                    <div
-                      class="product-card__image"
-                      [style.background]="product.gradient"
-                    ></div>
-                    <div class="product-card__body">
-                      <span class="product-card__sku">{{ product.sku }}</span>
-                      <h3 class="product-card__name">{{ product.name }}</h3>
-                      <div class="product-card__footer">
-                        <span class="product-card__price">
-                          {{ product.price | currency: 'USD' }}
-                        </span>
-                        <app-button size="sm" variant="primary">Add to Cart</app-button>
-                      </div>
-                    </div>
-                  </div>
-                </app-card>
+                <app-product-card [product]="product" />
               </app-fade-in>
             }
           </div>
@@ -228,52 +205,6 @@ interface FeaturedProduct {
       gap: 24px;
     }
 
-    .product-card {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .product-card__image {
-      height: 180px;
-      background-size: cover;
-      background-position: center;
-    }
-
-    .product-card__body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .product-card__sku {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--kemha-text-muted);
-    }
-
-    .product-card__name {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--kemha-text-primary);
-    }
-
-    .product-card__footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: auto;
-      padding-top: 12px;
-    }
-
-    .product-card__price {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--kemha-accent-light);
-    }
 
     /* CTA banner */
     .home__cta {
@@ -322,6 +253,15 @@ interface FeaturedProduct {
   `,
 })
 export class HomeComponent {
+  private readonly store = inject(Store<AppState>);
+
+  protected readonly products = this.store.selectSignal(selectAllProducts);
+  protected readonly featuredProducts = computed(() => this.products().slice(0, 4));
+
+  constructor() {
+    this.store.dispatch(ProductsActions.loadProducts());
+  }
+
   protected readonly heroSlides: CarouselSlide[] = [
     {
       title: 'Premium B2B Supply, Delivered',
@@ -358,10 +298,4 @@ export class HomeComponent {
     { name: 'Cleaning', description: 'Commercial cleaning', icon: '🧴', gradient: 'linear-gradient(160deg, #1f3d3d, #1e1e35)' },
   ];
 
-  protected readonly featuredProducts: FeaturedProduct[] = [
-    { name: 'Industrial USB-C Hub 7-in-1', sku: 'ELC-2041', price: 89.99, gradient: 'linear-gradient(135deg, #4c1d95, #7c3aed)' },
-    { name: 'Ergonomic Office Chair Pro', sku: 'OFC-1187', price: 249.0, gradient: 'linear-gradient(135deg, #1e3a5f, #3b82f6)' },
-    { name: 'Heavy-Duty Storage Rack', sku: 'IND-3302', price: 159.5, gradient: 'linear-gradient(135deg, #3d1f2e, #ef4444)' },
-    { name: 'Commercial Vacuum System', sku: 'CLN-5508', price: 399.0, gradient: 'linear-gradient(135deg, #1f3d2e, #10b981)' },
-  ];
 }

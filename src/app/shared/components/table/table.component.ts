@@ -228,7 +228,7 @@ export class AppTableComponent<T extends Record<string, unknown> = Record<string
     }
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'INR',
     }).format(num);
   }
 

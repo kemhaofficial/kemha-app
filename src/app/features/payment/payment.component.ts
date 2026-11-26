@@ -1,16 +1,16 @@
 // ==========================================
-// KEMHA - Payment Component (Placeholder)
-// Stripe integration deferred — see KEMHA_V1_PLAN.md Step 4.4
+// KEMHA - Payment Component
+// Entry point that sends customers to Stripe Checkout
 // ==========================================
 
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { AppState, selectCartItemCount, selectCartTotal } from '../../store';
+import { AppState, selectCartTotal } from '../../store';
 import { HeaderComponent } from '../../layout/header/header.component';
 import { FooterComponent } from '../../layout/footer/footer.component';
-import { AppButtonComponent, AppLoaderComponent } from '../../shared';
+import { AppButtonComponent } from '../../shared';
 
 @Component({
   selector: 'app-payment',
@@ -21,7 +21,6 @@ import { AppButtonComponent, AppLoaderComponent } from '../../shared';
     HeaderComponent,
     FooterComponent,
     AppButtonComponent,
-    AppLoaderComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -33,21 +32,20 @@ import { AppButtonComponent, AppLoaderComponent } from '../../shared';
           <div class="payment-card__icon">💳</div>
           <h1 class="payment-card__title">Secure Payment</h1>
           <p class="payment-card__text">
-            Online payment processing is coming soon. For now, complete your
-            order and our team will contact you to arrange payment.
+            Review your order and continue to checkout. Payment is processed
+            securely by Stripe.
           </p>
 
           <div class="payment-card__total">
-            Order total: <strong>{{ total() | currency: 'USD' }}</strong>
+            Order total: <strong>{{ total() | currency: 'INR' }}</strong>
           </div>
 
           <app-button
             variant="primary"
             size="lg"
-            (clicked)="placeOrder()"
-            [loading]="isProcessing()"
+            (clicked)="goToCheckout()"
           >
-            Place Order
+            Continue to Checkout
           </app-button>
 
           <a routerLink="/cart" class="payment-card__back">← Back to cart</a>
@@ -128,15 +126,8 @@ export class PaymentComponent {
   private readonly router = inject(Router);
 
   protected readonly total = this.store.selectSignal(selectCartTotal);
-  protected readonly itemCount = this.store.selectSignal(selectCartItemCount);
-  protected readonly isProcessing = signal(false);
 
-  protected placeOrder(): void {
-    // TODO: Step 4.4 — integrate Stripe PaymentIntent flow here
-    this.isProcessing.set(true);
-    setTimeout(() => {
-      this.isProcessing.set(false);
-      this.router.navigate(['/']);
-    }, 800);
+  protected goToCheckout(): void {
+    this.router.navigate(['/checkout']);
   }
 }

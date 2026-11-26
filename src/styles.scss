@@ -3,6 +3,8 @@
 // Dark Purple Theme with Smooth Animations
 // ==========================================
 
+@use '@angular/material' as mat;
+
 // Import theme files
 @import './styles/variables';
 @import './styles/mixins';
@@ -481,49 +483,22 @@ html {
 }
 
 // ------------------------------------------
-// PrimeNG Theme Overrides
+// Angular Material Theme (M3)
+// Dark theme matching the KEMHA design system
 // ------------------------------------------
 
-.p-component {
-  font-family: $font-family-base;
-}
+html {
+  color-scheme: dark;
 
-.p-button {
-  @include button-base;
-  background-color: $primary;
-  color: $text-primary;
-
-  &:hover {
-    background-color: $primary-light;
-  }
-}
-
-.p-inputtext {
-  @include input-base;
-}
-
-.p-card {
-  @include card-base;
-}
-
-.p-dropdown {
-  background-color: $bg-secondary;
-  border: 1px solid $border-color;
-  color: $text-primary;
-}
-
-.p-dropdown-panel {
-  background-color: $bg-card;
-  border: 1px solid $border-color;
-}
-
-.p-dropdown-item {
-  color: $text-secondary;
-
-  &:hover {
-    background-color: $bg-tertiary;
-    color: $text-primary;
-  }
+  @include mat.theme((
+    color: (
+      primary: mat.$violet-palette,
+      tertiary: mat.$violet-palette,
+      theme-type: dark,
+    ),
+    typography: $font-family-base,
+    density: 0,
+  ));
 }
 
 // ------------------------------------------

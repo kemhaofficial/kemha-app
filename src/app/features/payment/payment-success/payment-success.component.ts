@@ -1,18 +1,33 @@
 // ==========================================
-// KEMHA - Payment Success Component (Placeholder)
-// Shown after order placement until Stripe flow lands
+// KEMHA - Payment Success Component
+// Shows the order returned by Stripe Checkout
 // ==========================================
 
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Store } from '@ngrx/store';
+import { AppState, CartActions } from '../../../store';
+import { OrderService } from '../../../core/services/order.service';
+import type { Order } from '../../../core/services/order.service';
 import { HeaderComponent } from '../../../layout/header/header.component';
 import { FooterComponent } from '../../../layout/footer/footer.component';
-import { AppButtonComponent } from '../../../shared';
 
 @Component({
   selector: 'app-payment-success',
   standalone: true,
-  imports: [RouterLink, HeaderComponent, FooterComponent, AppButtonComponent],
+  imports: [
+    CurrencyPipe,
+    RouterLink,
+    HeaderComponent,
+    FooterComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="success-page">
@@ -27,8 +42,22 @@ import { AppButtonComponent } from '../../../shared';
             shortly. A confirmation email is on its way.
           </p>
 
-          @if (orderId()) {
-            <p class="success-card__order-id">Order ID: <strong>{{ orderId() }}</strong></p>
+          @if (isLoading()) {
+            <p class="success-card__order-id">Loading order details...</p>
+          } @else if (order(); as order) {
+            <p class="success-card__order-id">
+              Order Number: <strong>{{ order.orderNumber }}</strong>
+            </p>
+            <p class="success-card__order-id">
+              Total: <strong>{{ order.total | currency: order.currency }}</strong>
+            </p>
+            <p class="success-card__order-id">
+              Status: <strong>{{ order.status }}</strong>
+            </p>
+          } @else {
+            <p class="success-card__order-id">
+              {{ error() ?? 'Order details are unavailable right now.' }}
+            </p>
           }
 
           <div class="success-card__actions">
@@ -147,9 +176,34 @@ import { AppButtonComponent } from '../../../shared';
     }
   `,
 })
-export class PaymentSuccessComponent {
+export class PaymentSuccessComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly orderService = inject(OrderService);
+  private readonly store = inject(Store<AppState>);
 
-  protected readonly orderId = () =>
-    this.route.snapshot.queryParamMap.get('orderId');
+  protected readonly order = signal<Order | null>(null);
+  protected readonly isLoading = signal(true);
+  protected readonly error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    const sessionId = this.route.snapshot.queryParamMap.get('session_id');
+
+    if (!sessionId) {
+      this.isLoading.set(false);
+      this.error.set('Missing payment session.');
+      return;
+    }
+
+    this.orderService.getOrderBySession(sessionId).subscribe({
+      next: (order) => {
+        this.order.set(order);
+        this.isLoading.set(false);
+        this.store.dispatch(CartActions.clearCart());
+      },
+      error: () => {
+        this.isLoading.set(false);
+        this.error.set('Unable to load order details.');
+      },
+    });
+  }
 }

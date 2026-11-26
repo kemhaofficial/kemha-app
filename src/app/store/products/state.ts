@@ -5,7 +5,7 @@
 import { EntityState, createEntityAdapter } from '@ngrx/entity';
 
 export interface Product {
-  id: number;
+  id: string;
   sku: string;
   name: string;
   description: string;
@@ -20,7 +20,7 @@ export interface Product {
 export interface ProductsState extends EntityState<Product> {
   isLoading: boolean;
   error: string | null;
-  selectedProductId: number | null;
+  selectedProductId: string | null;
   /** Current page of loaded results (1-based) */
   page: number;
   /** Whether more pages can be fetched */

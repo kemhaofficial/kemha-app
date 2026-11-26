@@ -9,6 +9,17 @@ export type { LoginCredentials, AuthResponse, RegisterPayload } from './auth.ser
 export { HttpService } from './http.service';
 export type { RequestOptions } from './http.service';
 
+export { ProductService } from './product.service';
+export type { ProductQueryParams, ProductsResponse } from './product.service';
+
+export { OrderService } from './order.service';
+export type {
+  CheckoutRequest,
+  CheckoutResponse,
+  Order,
+  ShippingAddress,
+} from './order.service';
+
 export { StorageService } from './storage.service';
 
 export { NotificationService } from './notification.service';

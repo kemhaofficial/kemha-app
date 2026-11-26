@@ -18,7 +18,7 @@ import { CartItem } from '../../../store/cart/state';
     <div class="cart-item">
       <div
         class="cart-item__image"
-        [style.background]="imageGradient()"
+        [style.backgroundImage]="imageStyle()"
         [attr.aria-label]="item().name"
       ></div>
 
@@ -198,10 +198,26 @@ export class CartItemComponent {
     () => this.item().price * this.item().quantity
   );
 
-  protected imageGradient(): string {
+  protected imageStyle(): string {
+    const imageUrl = this.item().imageUrl.trim();
+    if (imageUrl) {
+      return `url("${encodeURI(imageUrl)}")`;
+    }
+    return this.imageGradient();
+  }
+
+  private imageGradient(): string {
     const hues = [265, 220, 340, 160, 30, 190];
-    const hue = hues[this.item().id % hues.length];
+    const hue = hues[this.hashString(this.item().id) % hues.length];
     return `linear-gradient(135deg, hsl(${hue} 45% 28%), hsl(${hue + 30} 50% 18%))`;
+  }
+
+  private hashString(value: string): number {
+    let hash = 0;
+    for (const char of value) {
+      hash = (hash * 31 + char.charCodeAt(0)) | 0;
+    }
+    return Math.abs(hash);
   }
 
   protected changeQuantity(quantity: number): void {

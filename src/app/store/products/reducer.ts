@@ -61,6 +61,7 @@ export const productsReducer = createReducer(
 
   on(ProductsActions.loadProduct, (state): ProductsState => ({
     ...state,
+    selectedProductId: null,
     isLoading: true,
     error: null,
   })),

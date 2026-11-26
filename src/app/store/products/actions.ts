@@ -20,11 +20,11 @@ export const ProductsActions = createActionGroup({
     }>(),
     loadMoreProductsFailure: props<{ error: string }>(),
 
-    loadProduct: props<{ id: number }>(),
+    loadProduct: props<{ id: string }>(),
     loadProductSuccess: props<{ product: Product }>(),
     loadProductFailure: props<{ error: string }>(),
 
-    selectProduct: props<{ id: number }>(),
+    selectProduct: props<{ id: string }>(),
     clearSelectedProduct: emptyProps(),
   },
 });

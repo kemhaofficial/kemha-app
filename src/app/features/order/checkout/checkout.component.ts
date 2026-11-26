@@ -1,10 +1,9 @@
 // ==========================================
 // KEMHA - Checkout Component
 // Checkout form: contact, shipping addresses (FormArray), payment,
-// order summary, place-order mock flow
+// order summary, Stripe checkout flow
 // ==========================================
 
-import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,10 +21,12 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngrx/store';
-import { AppState, CartActions, selectCartItems } from '../../../store';
+import { AppState, selectCartItems } from '../../../store';
 import { CanComponentDeactivate } from '../../../core/guards';
-import { NotificationService } from '../../../core/services';
+import { NotificationService, OrderService } from '../../../core/services';
+import type { CheckoutRequest } from '../../../core/services/order.service';
 import { HeaderComponent } from '../../../layout/header/header.component';
 import { FooterComponent } from '../../../layout/footer/footer.component';
 import { AppButtonComponent } from '../../../shared';
@@ -49,19 +50,29 @@ function meaningfulTextValidator(control: AbstractControl): ValidationErrors | n
   return /[a-zA-Z0-9]/.test(value) ? null : { meaninglessText: true };
 }
 
-interface CheckoutForm {
-  email: string;
-  company: string;
-  addresses: unknown[];
-  paymentMethod: string;
-  notes: string;
+interface CheckoutAddressFormValue {
+  firstName: string | null;
+  lastName: string | null;
+  address1: string | null;
+  address2: string | null;
+  city: string | null;
+  state: string | null;
+  zip: string | null;
+  country: string | null;
+}
+
+interface CheckoutFormValue {
+  email: string | null;
+  company: string | null;
+  addresses: CheckoutAddressFormValue[];
+  paymentMethod: string | null;
+  notes: string | null;
 }
 
 @Component({
   selector: 'app-checkout',
   standalone: true,
   imports: [
-    CurrencyPipe,
     RouterLink,
     ReactiveFormsModule,
     HeaderComponent,
@@ -210,17 +221,9 @@ interface CheckoutForm {
                     <input type="radio" formControlName="paymentMethod" value="card" />
                     <span>Credit / Debit Card</span>
                   </label>
-                  <label class="checkout-payment__option">
-                    <input type="radio" formControlName="paymentMethod" value="invoice" />
-                    <span>Invoice (Net 30)</span>
-                  </label>
-                  <label class="checkout-payment__option">
-                    <input type="radio" formControlName="paymentMethod" value="wire" />
-                    <span>Wire Transfer</span>
-                  </label>
                 </div>
                 <p class="checkout-section__note">
-                  Card payments are processed securely via Stripe (integration in Step 4.4).
+                  Card payments are processed securely via Stripe Checkout.
                 </p>
               </section>
 
@@ -493,6 +496,7 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
   private readonly store = inject(Store<AppState>);
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificationService);
+  private readonly orderService = inject(OrderService);
 
   protected readonly items = this.store.selectSignal(selectCartItems);
   protected readonly isPlacingOrder = signal(false);
@@ -552,7 +556,7 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
   }
 
   // ==========================================
-  // Order placement (mock until payment integration)
+  // Order placement (Stripe Checkout)
   // ==========================================
 
   protected placeOrder(): void {
@@ -561,21 +565,56 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
       return;
     }
 
+    const cartItems = this.items();
+    if (cartItems.length === 0) {
+      this.notifications.error('Your cart is empty.');
+      return;
+    }
+
+    const formValue = this.form.getRawValue() as CheckoutFormValue;
+    const firstAddress = formValue.addresses[0];
+    if (!firstAddress) {
+      this.notifications.error('Please add a shipping address.');
+      return;
+    }
+
     this.isPlacingOrder.set(true);
 
-    // TODO: Step 4.4 — replace with real order API + Stripe payment
-    setTimeout(() => {
-      const orderId = `ORD-${Date.now().toString(36).toUpperCase()}`;
-      this.store.dispatch(CartActions.clearCart());
-      this.notifications.success(`Order ${orderId} placed successfully!`, {
-        title: 'Order Confirmed',
-      });
-      this.isPlacingOrder.set(false);
-      this.form.reset();
-      this.router.navigate(['/payment/success'], {
-        queryParams: { orderId },
-      });
-    }, 1200);
+    const line1 = [firstAddress.address1, firstAddress.address2]
+      .filter((value): value is string => !!value?.trim())
+      .map((value) => value.trim())
+      .join(' ');
+
+    const checkoutRequest: CheckoutRequest = {
+      customerEmail: formValue.email!,
+      customerName: formValue.company?.trim() || undefined,
+      shippingAddress: {
+        line1,
+        city: firstAddress.city!,
+        state: firstAddress.state!,
+        postalCode: firstAddress.zip!,
+        country: firstAddress.country || 'India',
+      },
+      items: cartItems.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+      })),
+    };
+
+    this.orderService.checkout(checkoutRequest).subscribe({
+      next: (response) => {
+        window.location.href = response.checkoutUrl;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isPlacingOrder.set(false);
+        const apiError = error.error as { error?: string } | string | null;
+        const message =
+          typeof apiError === 'string' ? apiError : apiError?.error;
+        this.notifications.error(
+          message || 'Failed to create order. Please try again.'
+        );
+      },
+    });
   }
 
   // ==========================================

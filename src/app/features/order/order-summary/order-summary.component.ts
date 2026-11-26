@@ -12,8 +12,8 @@ import {
 } from '@angular/core';
 import { CartItem } from '../../../store/cart/state';
 
-export const FREE_SHIPPING_THRESHOLD = 500;
-export const FLAT_SHIPPING_RATE = 15;
+export const FREE_SHIPPING_THRESHOLD = 40000;
+export const FLAT_SHIPPING_RATE = 2000;
 
 @Component({
   selector: 'app-order-summary',
@@ -27,22 +27,22 @@ export const FLAT_SHIPPING_RATE = 15;
       <div class="order-summary__rows">
         <div class="order-summary__row">
           <span>Subtotal ({{ itemCount() }} items)</span>
-          <span>{{ subtotal() | currency: 'USD' }}</span>
+          <span>{{ subtotal() | currency: 'INR' }}</span>
         </div>
         <div class="order-summary__row">
           <span>Shipping</span>
           <span [class.order-summary__free]="shipping() === 0">
-            {{ shipping() === 0 ? 'FREE' : (shipping() | currency: 'USD') }}
+            {{ shipping() === 0 ? 'FREE' : (shipping() | currency: 'INR') }}
           </span>
         </div>
         @if (shipping() > 0) {
           <p class="order-summary__hint">
-            Add {{ (FREE_SHIPPING_THRESHOLD - subtotal()) | currency: 'USD' }} more for free shipping
+            Add {{ (FREE_SHIPPING_THRESHOLD - subtotal()) | currency: 'INR' }} more for free shipping
           </p>
         }
         <div class="order-summary__row order-summary__row--total">
           <span>Total</span>
-          <span>{{ total() | currency: 'USD' }}</span>
+          <span>{{ total() | currency: 'INR' }}</span>
         </div>
       </div>
 

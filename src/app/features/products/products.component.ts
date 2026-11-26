@@ -22,6 +22,7 @@ import {
   ProductsActions,
   selectAllProducts,
   selectProductsCategories,
+  selectProductsError,
   selectProductsHasMore,
   selectProductsLoading,
 } from '../../store';
@@ -91,6 +92,14 @@ const DEFAULT_FILTERS: ProductFilters = {
             @if (isLoading() && products().length === 0) {
               <div class="products-page__loading">
                 <app-loader variant="skeleton" [lines]="8" />
+              </div>
+            } @else if (error() && products().length === 0) {
+              <div class="products-page__error">
+                <h3>Unable to load products</h3>
+                <p>{{ error() }}</p>
+                <button type="button" class="products-page__retry" (click)="retry()">
+                  Try again
+                </button>
               </div>
             } @else if (filteredProducts().length === 0) {
               <div class="products-page__empty">
@@ -204,6 +213,32 @@ const DEFAULT_FILTERS: ProductFilters = {
       margin-bottom: 8px;
     }
 
+    .products-page__error {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--kemha-text-secondary);
+    }
+    .products-page__error h3 {
+      color: var(--kemha-text-primary);
+      margin-bottom: 8px;
+    }
+
+    .products-page__retry {
+      margin-top: 20px;
+      padding: 11px 28px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--kemha-text-primary);
+      background: var(--kemha-primary);
+      border: none;
+      border-radius: var(--kemha-radius-full);
+      cursor: pointer;
+    }
+    .products-page__retry:hover {
+      background: var(--kemha-primary-light);
+    }
+
     .products-page__end {
       text-align: center;
       padding: 32px 0;
@@ -232,6 +267,7 @@ export class ProductsComponent implements AfterViewInit, OnDestroy {
   protected readonly categories = this.store.selectSignal(selectProductsCategories);
   protected readonly isLoading = this.store.selectSignal(selectProductsLoading);
   protected readonly hasMore = this.store.selectSignal(selectProductsHasMore);
+  protected readonly error = this.store.selectSignal(selectProductsError);
 
   // Local UI state
   protected readonly searchQuery = signal('');
@@ -355,5 +391,9 @@ export class ProductsComponent implements AfterViewInit, OnDestroy {
 
   protected onSortChange(value: unknown): void {
     this.sort.set(value as SortOption);
+  }
+
+  protected retry(): void {
+    this.store.dispatch(ProductsActions.loadProducts());
   }
 }

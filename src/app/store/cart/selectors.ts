@@ -36,7 +36,7 @@ export const selectCartTotal = createSelector(
     items.reduce((total, item) => total + item.price * item.quantity, 0)
 );
 
-export const selectCartItemQuantity = (productId: number) =>
+export const selectCartItemQuantity = (productId: string) =>
   createSelector(
     selectCartEntities,
     (entities) => entities[productId]?.quantity ?? 0

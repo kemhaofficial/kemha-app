@@ -21,7 +21,7 @@ import { AppButtonComponent, AppCardComponent } from '../../../shared';
       <a [routerLink]="['/products', product().id]" class="product-card">
         <div
           class="product-card__image"
-          [style.background]="imageGradient()"
+          [style.backgroundImage]="imageStyle()"
           [attr.aria-label]="product().name"
         >
           <span class="product-card__category">{{ product().category }}</span>
@@ -148,11 +148,26 @@ export class ProductCardComponent {
 
   readonly product = input.required<Product>();
 
-  /** Deterministic gradient placeholder until real images exist */
-  protected imageGradient(): string {
+  protected imageStyle(): string {
+    const imageUrl = this.product().imageUrl.trim();
+    if (imageUrl) {
+      return `url("${encodeURI(imageUrl)}")`;
+    }
+    return this.imageGradient();
+  }
+
+  private imageGradient(): string {
     const hues = [265, 220, 340, 160, 30, 190];
-    const hue = hues[this.product().id % hues.length];
+    const hue = hues[this.hashString(this.product().id) % hues.length];
     return `linear-gradient(135deg, hsl(${hue} 45% 28%), hsl(${hue + 30} 50% 18%))`;
+  }
+
+  private hashString(value: string): number {
+    let hash = 0;
+    for (const char of value) {
+      hash = (hash * 31 + char.charCodeAt(0)) | 0;
+    }
+    return Math.abs(hash);
   }
 
   protected addToCart(event: MouseEvent): void {

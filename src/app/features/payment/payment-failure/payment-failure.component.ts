@@ -27,7 +27,7 @@ import { FooterComponent } from '../../../layout/footer/footer.component';
           </p>
 
           <div class="failure-card__actions">
-            <a routerLink="/payment" class="failure-card__btn failure-card__btn--primary">
+            <a routerLink="/checkout" class="failure-card__btn failure-card__btn--primary">
               Try Again
             </a>
             <a routerLink="/cart" class="failure-card__btn failure-card__btn--ghost">

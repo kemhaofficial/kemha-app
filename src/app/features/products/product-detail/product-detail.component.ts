@@ -13,7 +13,14 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { AppState, CartActions, ProductsActions, selectSelectedProduct } from '../../../store';
+import {
+  AppState,
+  CartActions,
+  ProductsActions,
+  selectProductsError,
+  selectProductsLoading,
+  selectSelectedProduct,
+} from '../../../store';
 import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
 
 @Component({
@@ -29,7 +36,7 @@ import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
         <div class="product-detail__layout">
           <div
             class="product-detail__image"
-            [style.background]="imageGradient()"
+            [style.backgroundImage]="imageStyle()"
           ></div>
 
           <div class="product-detail__info">
@@ -60,9 +67,15 @@ import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
             </app-button>
           </div>
         </div>
-      } @else {
+      } @else if (isLoading()) {
         <div class="product-detail__loading">
           <app-loader variant="skeleton" [lines]="6" />
+        </div>
+      } @else {
+        <div class="product-detail__error">
+          <h2>Product unavailable</h2>
+          <p>{{ error() ?? 'The product you are looking for could not be found.' }}</p>
+          <a routerLink="/products" class="product-detail__back">← Back to products</a>
         </div>
       }
     </div>
@@ -154,6 +167,16 @@ import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
       max-width: 600px;
     }
 
+    .product-detail__error {
+      max-width: 600px;
+      padding: 48px 0;
+      color: var(--kemha-text-secondary);
+    }
+    .product-detail__error h2 {
+      color: var(--kemha-text-primary);
+      margin-bottom: 8px;
+    }
+
     @media (max-width: 768px) {
       .product-detail__layout {
         grid-template-columns: 1fr;
@@ -168,23 +191,41 @@ export class ProductDetailComponent {
   readonly id = input.required<string>();
 
   protected readonly product = this.store.selectSignal(selectSelectedProduct);
+  protected readonly isLoading = this.store.selectSignal(selectProductsLoading);
+  protected readonly error = this.store.selectSignal(selectProductsError);
 
   constructor() {
     // Required inputs aren't bound until after construction — dispatch
     // inside an effect so it fires once the route param is available.
     effect(() => {
-      this.store.dispatch(ProductsActions.loadProduct({ id: Number(this.id()) }));
+      this.store.dispatch(ProductsActions.loadProduct({ id: this.id() }));
     });
   }
 
-  protected imageGradient(): string {
+  protected imageStyle(): string {
+    const imageUrl = this.product()?.imageUrl.trim();
+    if (imageUrl) {
+      return `url("${encodeURI(imageUrl)}")`;
+    }
+    return this.imageGradient();
+  }
+
+  private imageGradient(): string {
     const p = this.product();
     if (!p) {
       return 'linear-gradient(135deg, #4c1d95, #7c3aed)';
     }
     const hues = [265, 220, 340, 160, 30, 190];
-    const hue = hues[p.id % hues.length];
+    const hue = hues[this.hashString(p.id) % hues.length];
     return `linear-gradient(135deg, hsl(${hue} 45% 28%), hsl(${hue + 30} 50% 18%))`;
+  }
+
+  private hashString(value: string): number {
+    let hash = 0;
+    for (const char of value) {
+      hash = (hash * 31 + char.charCodeAt(0)) | 0;
+    }
+    return Math.abs(hash);
   }
 
   protected addToCart(): void {

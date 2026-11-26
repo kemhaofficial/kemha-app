@@ -10,8 +10,8 @@ export const CartActions = createActionGroup({
   source: 'Cart',
   events: {
     addItem: props<{ product: Product; quantity?: number }>(),
-    removeItem: props<{ id: number }>(),
-    updateQuantity: props<{ id: number; quantity: number }>(),
+    removeItem: props<{ id: string }>(),
+    updateQuantity: props<{ id: string; quantity: number }>(),
     clearCart: emptyProps(),
 
     loadCart: emptyProps(),

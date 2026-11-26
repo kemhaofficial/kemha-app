@@ -5,7 +5,7 @@
 import { EntityState, createEntityAdapter } from '@ngrx/entity';
 
 export interface CartItem {
-  id: number; // product id
+  id: string; // product id
   sku: string;
   name: string;
   price: number;

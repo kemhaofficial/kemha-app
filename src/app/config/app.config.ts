@@ -9,7 +9,6 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideBrowserGlobalErrorListeners } from '@angular/core';
-import { providePrimeNG } from 'primeng/config';
 import { provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
@@ -56,22 +55,6 @@ export const routerProviders: (Provider | EnvironmentProviders)[] = [
 ];
 
 /**
- * PrimeNG configuration providers
- * Configured for dark theme matching the KEMHA design system
- */
-export const primeNgProviders: (Provider | EnvironmentProviders)[] = [
-  providePrimeNG({
-    theme: {
-      preset: 'aura',
-      options: {
-        darkModeSelector: '.dark-mode',
-        cssLayer: false,
-      },
-    },
-  }),
-];
-
-/**
  * Environment configuration providers
  */
 export const environmentProviders: (Provider | EnvironmentProviders)[] = [
@@ -90,7 +73,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     ...coreProviders,
     ...routerProviders,
-    ...primeNgProviders,
     ...environmentProviders,
     provideStore(reducers, { metaReducers }),
     provideEffects([AuthEffects, ProductsEffects, CartEffects, UiEffects]),

@@ -1,7 +1,7 @@
 // ==========================================
 // KEMHA B2B Ecommerce - Currency Format Pipe
 // Formats currency with locale support
-// Usage: {{ price | currencyFormat:'USD':'en-US' }}
+// Usage: {{ price | currencyFormat:'INR':'en-IN' }}
 // Usage: {{ price | currencyFormat:'EUR':'de-DE':true }} (with symbol)
 // ==========================================
 
@@ -14,8 +14,8 @@ import { Pipe, PipeTransform } from '@angular/core';
 export class CurrencyFormatPipe implements PipeTransform {
   transform(
     value: number | string,
-    currencyCode: string = 'USD',
-    locale: string = 'en-US',
+    currencyCode: string = 'INR',
+    locale: string = 'en-IN',
     showSymbol: boolean = true
   ): string {
     if (value === null || value === undefined) {
