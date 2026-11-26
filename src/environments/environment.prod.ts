@@ -6,7 +6,7 @@ export const environment = {
   production: true,
 
   // API Configuration
-  apiUrl: 'https://api.kemha.com/api',
+  apiUrl: 'https://kemha-api.onrender.com/api',
   apiVersion: 'v1',
   apiTimeout: 30000,
 
