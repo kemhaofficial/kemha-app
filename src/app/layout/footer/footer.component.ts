@@ -24,10 +24,6 @@ interface FooterColumn {
             <span class="footer__logo-mark">K</span>
             <span class="footer__logo-text">KEMHA</span>
           </a>
-          <p class="footer__tagline">
-            B2B ecommerce, simplified. Quality products, fast delivery,
-            enterprise-grade reliability.
-          </p>
         </div>
 
         <div class="footer__columns">
@@ -48,7 +44,7 @@ interface FooterColumn {
 
       <div class="footer__bottom">
         <p class="footer__copyright">
-          &copy; {{ year }} KEMHA. All rights reserved.
+          All rights reserved.
         </p>
       </div>
     </footer>
