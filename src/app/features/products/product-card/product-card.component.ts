@@ -4,17 +4,15 @@
 // ==========================================
 
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Store } from '@ngrx/store';
-import { AppState, CartActions } from '../../../store';
 import { Product } from '../../../store/products/state';
-import { AppButtonComponent, AppCardComponent } from '../../../shared';
+import { AppCardComponent } from '../../../shared';
 
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [CurrencyPipe, RouterLink, AppButtonComponent, AppCardComponent],
+  imports: [CurrencyPipe, RouterLink, AppCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-card class="product-card-host">
@@ -23,9 +21,7 @@ import { AppButtonComponent, AppCardComponent } from '../../../shared';
           class="product-card__image"
           [style.backgroundImage]="imageStyle()"
           [attr.aria-label]="product().name"
-        >
-          <span class="product-card__category">{{ product().category }}</span>
-        </div>
+        ></div>
 
         <div class="product-card__body">
           <span class="product-card__sku">{{ product().sku }}</span>
@@ -34,9 +30,9 @@ import { AppButtonComponent, AppCardComponent } from '../../../shared';
           <div class="product-card__meta">
             <span
               class="product-card__stock"
-              [class.product-card__stock--out]="product().stockQuantity === 0"
+              [class.product-card__stock--out]="!hasStock()"
             >
-              {{ product().stockQuantity > 0 ? product().stockQuantity + ' in stock' : 'Out of stock' }}
+              {{ hasStock() ? 'In stock' : 'Out of stock' }}
             </span>
           </div>
 
@@ -44,14 +40,13 @@ import { AppButtonComponent, AppCardComponent } from '../../../shared';
             <span class="product-card__price">
               {{ product().price | currency: product().currency }}
             </span>
-            <app-button
-              size="sm"
-              variant="primary"
-              [disabled]="product().stockQuantity === 0"
-              (clicked)="addToCart($event)"
+            <a
+              [routerLink]="['/products', product().id]"
+              class="product-card__view-btn"
+              [class.product-card__view-btn--disabled]="!hasStock()"
             >
-              Add
-            </app-button>
+              View
+            </a>
           </div>
         </div>
       </a>
@@ -76,22 +71,6 @@ import { AppButtonComponent, AppCardComponent } from '../../../shared';
       height: 170px;
       background-size: cover;
       background-position: center;
-    }
-
-    .product-card__category {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--kemha-text-primary);
-      background: rgba(15, 15, 35, 0.7);
-      border: 1px solid var(--kemha-border);
-      border-radius: var(--kemha-radius-full);
-      backdrop-filter: blur(4px);
     }
 
     .product-card__body {
@@ -141,17 +120,40 @@ import { AppButtonComponent, AppCardComponent } from '../../../shared';
       font-weight: 700;
       color: var(--kemha-accent-light);
     }
+
+    .product-card__view-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--kemha-text-primary);
+      background: var(--kemha-primary);
+      border-radius: var(--kemha-radius-md);
+      text-decoration: none;
+      transition: background var(--kemha-transition-fast);
+    }
+    .product-card__view-btn:hover {
+      background: var(--kemha-primary-light);
+    }
+    .product-card__view-btn--disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
   `,
 })
 export class ProductCardComponent {
-  private readonly store = inject(Store<AppState>);
-
   readonly product = input.required<Product>();
 
+  protected readonly hasStock = computed(() =>
+    this.product().sizes.some((size) => size.stock > 0)
+  );
+
   protected imageStyle(): string {
-    const imageUrl = this.product().imageUrl.trim();
-    if (imageUrl) {
-      return `url("${encodeURI(imageUrl)}")`;
+    const imageUrls = this.product().imageUrls;
+    if (imageUrls && imageUrls.length > 0 && imageUrls[0]) {
+      return `url("${encodeURI(imageUrls[0])}")`;
     }
     return this.imageGradient();
   }
@@ -168,13 +170,5 @@ export class ProductCardComponent {
       hash = (hash * 31 + char.charCodeAt(0)) | 0;
     }
     return Math.abs(hash);
-  }
-
-  protected addToCart(event: MouseEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.store.dispatch(
-      CartActions.addItem({ product: this.product(), quantity: 1 })
-    );
   }
 }

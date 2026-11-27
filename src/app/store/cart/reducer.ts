@@ -9,13 +9,14 @@ import { CartItem, CartState, cartAdapter, initialCartState } from './state';
 export const cartReducer = createReducer(
   initialCartState,
 
-  on(CartActions.addItem, (state, { product, quantity = 1 }): CartState => {
-    const existing = state.entities[product.id];
+  on(CartActions.addItem, (state, { product, size, quantity = 1 }): CartState => {
+    const compositeId = `${product.id}-${size}`;
+    const existing = state.entities[compositeId];
 
     if (existing) {
       return cartAdapter.updateOne(
         {
-          id: product.id,
+          id: compositeId,
           changes: { quantity: existing.quantity + quantity },
         },
         state
@@ -23,12 +24,14 @@ export const cartReducer = createReducer(
     }
 
     const item: CartItem = {
-      id: product.id,
+      id: compositeId,
+      productId: product.id,
+      size,
       sku: product.sku,
       name: product.name,
       price: product.price,
       currency: product.currency,
-      imageUrl: product.imageUrl,
+      imageUrls: product.imageUrls,
       quantity,
     };
 

@@ -16,7 +16,6 @@ export interface ProductsResponse {
 export interface ProductQueryParams {
   page?: number;
   pageSize?: number;
-  category?: string;
   search?: string;
   sort?: 'name_asc' | 'name_desc' | 'price_asc' | 'price_desc' | 'newest';
   inStock?: boolean;
@@ -31,7 +30,6 @@ export class ProductService {
 
     if (params.page) queryParams['page'] = params.page;
     if (params.pageSize) queryParams['pageSize'] = params.pageSize;
-    if (params.category) queryParams['category'] = params.category;
     if (params.search) queryParams['search'] = params.search;
     if (params.sort) queryParams['sort'] = params.sort;
     if (params.inStock !== undefined) queryParams['inStock'] = params.inStock;

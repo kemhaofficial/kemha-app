@@ -1,6 +1,6 @@
 // ==========================================
 // KEMHA - Products Component
-// Product listing: search, filters, sorting, infinite scroll
+// Product listing: search, sorting, infinite scroll
 // ==========================================
 
 import {
@@ -15,13 +15,12 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Store } from '@ngrx/store';
-import { Subject, combineLatest, fromEvent } from 'rxjs';
-import { auditTime, filter, map, startWith, takeUntil } from 'rxjs/operators';
+import { Subject, fromEvent } from 'rxjs';
+import { auditTime, filter, map, takeUntil } from 'rxjs/operators';
 import {
   AppState,
   ProductsActions,
   selectAllProducts,
-  selectProductsCategories,
   selectProductsError,
   selectProductsHasMore,
   selectProductsLoading,
@@ -31,17 +30,9 @@ import { HeaderComponent } from '../../layout/header/header.component';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { AppLoaderComponent, AppDropdownComponent, DropdownOption } from '../../shared';
 import { ProductCardComponent } from './product-card/product-card.component';
-import { ProductFilterComponent, ProductFilters } from './product-filter/product-filter.component';
 import { ProductSearchComponent } from './product-search/product-search.component';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'name-asc';
-
-const DEFAULT_FILTERS: ProductFilters = {
-  categories: [],
-  minPrice: null,
-  maxPrice: null,
-  inStockOnly: false,
-};
 
 @Component({
   selector: 'app-products',
@@ -52,7 +43,6 @@ const DEFAULT_FILTERS: ProductFilters = {
     AppLoaderComponent,
     AppDropdownComponent,
     ProductCardComponent,
-    ProductFilterComponent,
     ProductSearchComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,11 +73,6 @@ const DEFAULT_FILTERS: ProductFilters = {
         </div>
 
         <div class="products-page__body">
-          <app-product-filter
-            [categories]="categories()"
-            (filterChange)="onFilterChange($event)"
-          />
-
           <section class="products-page__grid-section">
             @if (isLoading() && products().length === 0) {
               <div class="products-page__loading">
@@ -180,10 +165,7 @@ const DEFAULT_FILTERS: ProductFilters = {
     }
 
     .products-page__body {
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 28px;
-      align-items: start;
+      display: block;
     }
 
     .products-page__grid-section {
@@ -245,16 +227,6 @@ const DEFAULT_FILTERS: ProductFilters = {
       font-size: 13px;
       color: var(--kemha-text-muted);
     }
-
-    @media (max-width: 900px) {
-      .products-page__body {
-        grid-template-columns: 1fr;
-      }
-      .products-page__search {
-        width: 100%;
-        flex: 1 1 100%;
-      }
-    }
   `,
 })
 export class ProductsComponent implements AfterViewInit, OnDestroy {
@@ -264,14 +236,12 @@ export class ProductsComponent implements AfterViewInit, OnDestroy {
 
   // Store state
   protected readonly products = this.store.selectSignal(selectAllProducts);
-  protected readonly categories = this.store.selectSignal(selectProductsCategories);
   protected readonly isLoading = this.store.selectSignal(selectProductsLoading);
   protected readonly hasMore = this.store.selectSignal(selectProductsHasMore);
   protected readonly error = this.store.selectSignal(selectProductsError);
 
   // Local UI state
   protected readonly searchQuery = signal('');
-  protected readonly filters = signal<ProductFilters>(DEFAULT_FILTERS);
   protected readonly sort = signal<SortOption>('featured');
 
   protected readonly sortOptions: DropdownOption[] = [
@@ -282,23 +252,12 @@ export class ProductsComponent implements AfterViewInit, OnDestroy {
   ];
 
   private readonly search$ = new Subject<string>();
-  private readonly filters$ = new Subject<ProductFilters>();
-
-  /**
-   * combineLatest merges the search stream and filter stream so any
-   * change in either re-evaluates the filtered product list.
-   */
-  private readonly criteria$ = combineLatest([
-    this.search$.pipe(startWith('')),
-    this.filters$.pipe(startWith(DEFAULT_FILTERS)),
-  ]);
 
   constructor() {
-    this.criteria$
+    this.search$
       .pipe(takeUntil(this.destroy$))
-      .subscribe(([query, filters]) => {
+      .subscribe((query) => {
         this.searchQuery.set(query);
-        this.filters.set(filters);
       });
 
     this.store.dispatch(ProductsActions.loadProducts());
@@ -307,23 +266,10 @@ export class ProductsComponent implements AfterViewInit, OnDestroy {
   /** Filtered + sorted product list (client-side over loaded pages) */
   protected readonly filteredProducts = computed<Product[]>(() => {
     const query = this.searchQuery().toLowerCase().trim();
-    const f = this.filters();
     const sortBy = this.sort();
 
     let list = this.products().filter((p) => {
-      if (query && !(`${p.name} ${p.sku} ${p.category}`.toLowerCase().includes(query))) {
-        return false;
-      }
-      if (f.categories.length && !f.categories.includes(p.category)) {
-        return false;
-      }
-      if (f.minPrice !== null && p.price < f.minPrice) {
-        return false;
-      }
-      if (f.maxPrice !== null && p.price > f.maxPrice) {
-        return false;
-      }
-      if (f.inStockOnly && p.stockQuantity <= 0) {
+      if (query && !(`${p.name} ${p.sku}`.toLowerCase().includes(query))) {
         return false;
       }
       return true;
@@ -378,15 +324,10 @@ export class ProductsComponent implements AfterViewInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     this.search$.complete();
-    this.filters$.complete();
   }
 
   protected onSearch(query: string): void {
     this.search$.next(query);
-  }
-
-  protected onFilterChange(filters: ProductFilters): void {
-    this.filters$.next(filters);
   }
 
   protected onSortChange(value: unknown): void {

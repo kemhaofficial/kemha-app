@@ -54,6 +54,16 @@ import { FooterComponent } from '../../../layout/footer/footer.component';
             <p class="success-card__order-id">
               Status: <strong>{{ order.status }}</strong>
             </p>
+            @if (order.items && order.items.length > 0) {
+              <div class="success-card__items">
+                <h3>Items:</h3>
+                @for (item of order.items; track item.productId + item.size) {
+                  <p class="success-card__item">
+                    {{ item.name || item.sku }} - Size {{ item.size }} x {{ item.quantity }}
+                  </p>
+                }
+              </div>
+            }
           } @else {
             <p class="success-card__order-id">
               {{ error() ?? 'Order details are unavailable right now.' }}
@@ -139,6 +149,26 @@ import { FooterComponent } from '../../../layout/footer/footer.component';
     }
     .success-card__order-id strong {
       color: var(--kemha-accent-light);
+    }
+
+    .success-card__items {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--kemha-border);
+      text-align: left;
+    }
+
+    .success-card__items h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--kemha-text-primary);
+      margin-bottom: 10px;
+    }
+
+    .success-card__item {
+      font-size: 13px;
+      color: var(--kemha-text-secondary);
+      margin-bottom: 6px;
     }
 
     .success-card__actions {

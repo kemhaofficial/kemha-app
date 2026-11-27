@@ -16,6 +16,7 @@ export interface CheckoutRequest {
   shippingAddress: ShippingAddress;
   items: Array<{
     productId: string;
+    size: 'S' | 'M' | 'L' | 'XL';
     quantity: number;
   }>;
 }
@@ -33,6 +34,7 @@ export interface Order {
   customerName?: string;
   items: Array<{
     productId: string;
+    size: 'S' | 'M' | 'L' | 'XL';
     sku?: string;
     name?: string;
     price: number;

@@ -25,6 +25,7 @@ import { CartItem } from '../../../store/cart/state';
       <div class="cart-item__details">
         <h3 class="cart-item__name">{{ item().name }}</h3>
         <span class="cart-item__sku">{{ item().sku }}</span>
+        <span class="cart-item__size">Size: {{ item().size }}</span>
         <span class="cart-item__unit-price">
           {{ item().price | currency: item().currency }} each
         </span>
@@ -104,6 +105,12 @@ import { CartItem } from '../../../store/cart/state';
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--kemha-text-muted);
+    }
+
+    .cart-item__size {
+      font-size: 12px;
+      color: var(--kemha-text-secondary);
+      font-weight: 500;
     }
 
     .cart-item__unit-price {
@@ -199,9 +206,9 @@ export class CartItemComponent {
   );
 
   protected imageStyle(): string {
-    const imageUrl = this.item().imageUrl.trim();
-    if (imageUrl) {
-      return `url("${encodeURI(imageUrl)}")`;
+    const imageUrls = this.item().imageUrls;
+    if (imageUrls && imageUrls.length > 0 && imageUrls[0]) {
+      return `url("${encodeURI(imageUrls[0])}")`;
     }
     return this.imageGradient();
   }

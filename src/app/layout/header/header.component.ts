@@ -57,9 +57,6 @@ interface NavLink {
             <button type="button" class="header__btn header__btn--ghost" (click)="logout()">
               Logout
             </button>
-          } @else {
-            <a routerLink="/login" class="header__btn header__btn--ghost">Login</a>
-            <a routerLink="/register" class="header__btn header__btn--primary">Register</a>
           }
 
           <button

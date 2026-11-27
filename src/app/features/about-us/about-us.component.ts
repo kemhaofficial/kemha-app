@@ -20,8 +20,6 @@ import { auditTime, takeUntil } from 'rxjs/operators';
 import { HeaderComponent } from '../../layout/header/header.component';
 import { FooterComponent } from '../../layout/footer/footer.component';
 import { MissionSectionComponent } from './mission-section/mission-section.component';
-import { TeamSectionComponent } from './team-section/team-section.component';
-import { TimelineComponent } from './timeline/timeline.component';
 
 @Component({
   selector: 'app-about-us',
@@ -31,8 +29,6 @@ import { TimelineComponent } from './timeline/timeline.component';
     HeaderComponent,
     FooterComponent,
     MissionSectionComponent,
-    TeamSectionComponent,
-    TimelineComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -53,14 +49,6 @@ import { TimelineComponent } from './timeline/timeline.component';
         </section>
 
         <app-mission-section />
-        <app-team-section />
-        <app-timeline />
-
-        <section class="about-cta">
-          <h2>Ready to get started?</h2>
-          <p>Create your business account and start ordering in minutes.</p>
-          <a routerLink="/register" class="about-cta__btn">Create Account</a>
-        </section>
       </main>
 
       <app-footer />
@@ -119,41 +107,6 @@ import { TimelineComponent } from './timeline/timeline.component';
     }
     .about-hero__btn:hover {
       background: var(--kemha-primary-light);
-    }
-
-    .about-cta {
-      text-align: center;
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 0 20px 80px;
-    }
-    .about-cta > div,
-    .about-cta h2 {
-      background: linear-gradient(135deg, var(--kemha-primary-dark), var(--kemha-primary));
-      border-radius: var(--kemha-radius-xl);
-      padding: 48px 28px;
-    }
-    .about-cta h2 {
-      color: #fff;
-      margin-bottom: 10px;
-    }
-    .about-cta p {
-      color: rgba(255, 255, 255, 0.85);
-      margin-bottom: 24px;
-    }
-    .about-cta__btn {
-      display: inline-block;
-      padding: 13px 32px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--kemha-text-primary);
-      background: #fff;
-      border-radius: var(--kemha-radius-full);
-      text-decoration: none;
-      transition: transform var(--kemha-transition-fast);
-    }
-    .about-cta__btn:hover {
-      transform: translateY(-2px);
     }
   `,
 })

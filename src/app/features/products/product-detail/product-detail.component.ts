@@ -10,6 +10,7 @@ import {
   effect,
   inject,
   input,
+  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -22,6 +23,7 @@ import {
   selectSelectedProduct,
 } from '../../../store';
 import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
+import { ProductSize } from '../../../store/products/state';
 
 @Component({
   selector: 'app-product-detail',
@@ -34,13 +36,34 @@ import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
 
       @if (product(); as p) {
         <div class="product-detail__layout">
-          <div
-            class="product-detail__image"
-            [style.backgroundImage]="imageStyle()"
-          ></div>
+          <div class="product-detail__images">
+            @if (p.imageUrls && p.imageUrls.length > 0) {
+              <div
+                class="product-detail__image"
+                [style.backgroundImage]="imageStyle()"
+              ></div>
+              @if (p.imageUrls.length > 1) {
+                <div class="product-detail__thumbnails">
+                  @for (url of p.imageUrls; track url; let i = $index) {
+                    <button
+                      type="button"
+                      class="product-detail__thumbnail"
+                      [class.product-detail__thumbnail--active]="selectedImageIndex() === i"
+                      [style.backgroundImage]="thumbnailStyle(url)"
+                      (click)="selectImage(i)"
+                    ></button>
+                  }
+                </div>
+              }
+            } @else {
+              <div
+                class="product-detail__image"
+                [style.backgroundImage]="imageGradient()"
+              ></div>
+            }
+          </div>
 
           <div class="product-detail__info">
-            <span class="product-detail__category">{{ p.category }}</span>
             <h1 class="product-detail__name">{{ p.name }}</h1>
             <span class="product-detail__sku">SKU: {{ p.sku }}</span>
 
@@ -50,17 +73,35 @@ import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
 
             <p class="product-detail__description">{{ p.description }}</p>
 
-            <p
-              class="product-detail__stock"
-              [class.product-detail__stock--out]="p.stockQuantity === 0"
-            >
-              {{ p.stockQuantity > 0 ? p.stockQuantity + ' units available' : 'Out of stock' }}
-            </p>
+            <!-- Size Selection -->
+            <div class="product-detail__sizes">
+              <h3 class="product-detail__sizes-title">Select Size</h3>
+              <div class="product-detail__size-options">
+                @for (size of p.sizes; track size.size) {
+                  <button
+                    type="button"
+                    class="product-detail__size-btn"
+                    [class.product-detail__size-btn--selected]="selectedSize() === size.size"
+                    [class.product-detail__size-btn--out]="size.stock === 0"
+                    [disabled]="size.stock === 0"
+                    (click)="selectSize(size.size)"
+                  >
+                    {{ size.size }}
+                    @if (size.stock > 0 && size.stock <= 5) {
+                      <span class="product-detail__size-stock">Only {{ size.stock }} left</span>
+                    }
+                  </button>
+                }
+              </div>
+              @if (!selectedSize()) {
+                <p class="product-detail__size-hint">Please select a size</p>
+              }
+            </div>
 
             <app-button
               variant="primary"
               size="lg"
-              [disabled]="p.stockQuantity === 0"
+              [disabled]="!selectedSize() || !hasStockForSelectedSize()"
               (clicked)="addToCart()"
             >
               Add to Cart
@@ -106,6 +147,12 @@ import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
       align-items: start;
     }
 
+    .product-detail__images {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     .product-detail__image {
       aspect-ratio: 1;
       border-radius: var(--kemha-radius-xl);
@@ -114,17 +161,29 @@ import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
       background-position: center;
     }
 
-    .product-detail__category {
-      display: inline-block;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--kemha-text-primary);
-      background: rgba(168, 85, 247, 0.15);
-      border-radius: var(--kemha-radius-full);
-      margin-bottom: 14px;
+    .product-detail__thumbnails {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .product-detail__thumbnail {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--kemha-radius-md);
+      border: 2px solid var(--kemha-border);
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      transition: border-color var(--kemha-transition-fast);
+    }
+
+    .product-detail__thumbnail--active {
+      border-color: var(--kemha-primary-light);
+    }
+
+    .product-detail__thumbnail:hover {
+      border-color: var(--kemha-border-light);
     }
 
     .product-detail__name {
@@ -150,17 +209,72 @@ import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
       font-size: 15px;
       line-height: 1.7;
       color: var(--kemha-text-secondary);
-      margin-bottom: 20px;
-    }
-
-    .product-detail__stock {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--kemha-success);
       margin-bottom: 24px;
     }
-    .product-detail__stock--out {
-      color: var(--kemha-error);
+
+    .product-detail__sizes {
+      margin-bottom: 24px;
+    }
+
+    .product-detail__sizes-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--kemha-text-primary);
+      margin-bottom: 12px;
+    }
+
+    .product-detail__size-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .product-detail__size-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 60px;
+      height: 60px;
+      padding: 8px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--kemha-text-primary);
+      background: var(--kemha-bg-secondary);
+      border: 2px solid var(--kemha-border);
+      border-radius: var(--kemha-radius-md);
+      cursor: pointer;
+      transition: all var(--kemha-transition-fast);
+    }
+
+    .product-detail__size-btn:hover:not(:disabled) {
+      border-color: var(--kemha-border-light);
+      background: var(--kemha-bg-elevated);
+    }
+
+    .product-detail__size-btn--selected {
+      border-color: var(--kemha-primary-light);
+      background: rgba(168, 85, 247, 0.15);
+    }
+
+    .product-detail__size-btn--out {
+      opacity: 0.4;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .product-detail__size-stock {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--kemha-warning);
+      margin-top: 2px;
+    }
+
+    .product-detail__size-hint {
+      font-size: 12px;
+      color: var(--kemha-text-muted);
+      margin-top: 8px;
     }
 
     .product-detail__loading {
@@ -194,20 +308,56 @@ export class ProductDetailComponent {
   protected readonly isLoading = this.store.selectSignal(selectProductsLoading);
   protected readonly error = this.store.selectSignal(selectProductsError);
 
+  protected readonly selectedSize = signal<ProductSize['size'] | null>(null);
+  protected readonly selectedImageIndex = signal(0);
+
   constructor() {
     // Required inputs aren't bound until after construction — dispatch
     // inside an effect so it fires once the route param is available.
     effect(() => {
       this.store.dispatch(ProductsActions.loadProduct({ id: this.id() }));
     });
+
+    // Reset selections when product changes
+    effect(() => {
+      const p = this.product();
+      if (p) {
+        this.selectedSize.set(null);
+        this.selectedImageIndex.set(0);
+      }
+    });
+  }
+
+  protected selectSize(size: ProductSize['size']): void {
+    this.selectedSize.set(size);
+  }
+
+  protected selectImage(index: number): void {
+    this.selectedImageIndex.set(index);
+  }
+
+  protected hasStockForSelectedSize(): boolean {
+    const p = this.product();
+    const size = this.selectedSize();
+    if (!p || !size) return false;
+    const sizeData = p.sizes.find((s) => s.size === size);
+    return sizeData ? sizeData.stock > 0 : false;
   }
 
   protected imageStyle(): string {
-    const imageUrl = this.product()?.imageUrl.trim();
+    const p = this.product();
+    if (!p || !p.imageUrls || p.imageUrls.length === 0) {
+      return this.imageGradient();
+    }
+    const imageUrl = p.imageUrls[this.selectedImageIndex()];
     if (imageUrl) {
       return `url("${encodeURI(imageUrl)}")`;
     }
     return this.imageGradient();
+  }
+
+  protected thumbnailStyle(url: string): string {
+    return `url("${encodeURI(url)}")`;
   }
 
   private imageGradient(): string {
@@ -230,8 +380,9 @@ export class ProductDetailComponent {
 
   protected addToCart(): void {
     const p = this.product();
-    if (p) {
-      this.store.dispatch(CartActions.addItem({ product: p, quantity: 1 }));
+    const size = this.selectedSize();
+    if (p && size) {
+      this.store.dispatch(CartActions.addItem({ product: p, size, quantity: 1 }));
     }
   }
 }

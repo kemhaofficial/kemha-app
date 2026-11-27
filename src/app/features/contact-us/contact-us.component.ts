@@ -6,13 +6,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { HeaderComponent } from '../../layout/header/header.component';
 import { FooterComponent } from '../../layout/footer/footer.component';
-import { ContactFormComponent } from './contact-form/contact-form.component';
 import { ContactInfoComponent } from './contact-info/contact-info.component';
 
 @Component({
   selector: 'app-contact-us',
   standalone: true,
-  imports: [HeaderComponent, FooterComponent, ContactFormComponent, ContactInfoComponent],
+  imports: [HeaderComponent, FooterComponent, ContactInfoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="contact-page">
@@ -26,7 +25,6 @@ import { ContactInfoComponent } from './contact-info/contact-info.component';
 
         <div class="contact-page__grid">
           <app-contact-info />
-          <app-contact-form />
         </div>
       </main>
 
@@ -58,15 +56,7 @@ import { ContactInfoComponent } from './contact-info/contact-info.component';
       font-size: 15px;
     }
     .contact-page__grid {
-      display: grid;
-      grid-template-columns: 340px 1fr;
-      gap: 32px;
-      align-items: start;
-    }
-    @media (max-width: 900px) {
-      .contact-page__grid {
-        grid-template-columns: 1fr;
-      }
+      display: block;
     }
   `,
 })

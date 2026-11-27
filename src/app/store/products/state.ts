@@ -4,6 +4,11 @@
 
 import { EntityState, createEntityAdapter } from '@ngrx/entity';
 
+export interface ProductSize {
+  size: 'S' | 'M' | 'L' | 'XL';
+  stock: number;
+}
+
 export interface Product {
   id: string;
   sku: string;
@@ -11,9 +16,8 @@ export interface Product {
   description: string;
   price: number;
   currency: string;
-  category: string;
-  imageUrl: string;
-  stockQuantity: number;
+  imageUrls: string[];
+  sizes: ProductSize[];
   isActive: boolean;
 }
 

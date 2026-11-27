@@ -5,12 +5,14 @@
 import { EntityState, createEntityAdapter } from '@ngrx/entity';
 
 export interface CartItem {
-  id: string; // product id
+  id: string; // composite key: productId-size
+  productId: string;
+  size: 'S' | 'M' | 'L' | 'XL';
   sku: string;
   name: string;
   price: number;
   currency: string;
-  imageUrl: string;
+  imageUrls: string[];
   quantity: number;
 }
 

@@ -65,8 +65,3 @@ export const selectProductsHasMore = createSelector(
   selectProductsState,
   (state) => state.hasMore
 );
-
-export const selectProductsCategories = createSelector(
-  selectAllProducts,
-  (products) => [...new Set(products.map((p) => p.category))].sort()
-);

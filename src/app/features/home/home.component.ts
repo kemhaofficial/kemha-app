@@ -18,13 +18,6 @@ import { AppState, ProductsActions, selectAllProducts } from '../../store';
 import { FadeInComponent } from '../../shared';
 import { ProductCardComponent } from '../products/product-card/product-card.component';
 
-interface Category {
-  name: string;
-  description: string;
-  icon: string;
-  gradient: string;
-}
-
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -45,28 +38,6 @@ interface Category {
         <!-- Hero Carousel -->
         <app-carousel [slides]="heroSlides" [autoplayMs]="6000" />
 
-        <!-- Shop by Category -->
-        <section class="home__section">
-          <app-fade-in>
-            <div class="section-header">
-              <h2 class="section-title">Shop by Category</h2>
-              <p class="section-subtitle">Browse our curated B2B collections</p>
-            </div>
-          </app-fade-in>
-
-          <div class="category-grid">
-            @for (category of categories; track category.name; let i = $index) {
-              <app-fade-in [delay]="i * 80">
-                <a class="category-card" [style.background]="category.gradient">
-                  <span class="category-card__icon">{{ category.icon }}</span>
-                  <span class="category-card__name">{{ category.name }}</span>
-                  <span class="category-card__desc">{{ category.description }}</span>
-                </a>
-              </app-fade-in>
-            }
-          </div>
-        </section>
-
         <!-- Featured Products -->
         <section class="home__section home__section--alt">
           <app-fade-in>
@@ -84,19 +55,6 @@ interface Category {
               </app-fade-in>
             }
           </div>
-        </section>
-
-        <!-- CTA Banner -->
-        <section class="home__cta">
-          <app-fade-in direction="up">
-            <div class="cta-banner">
-              <h2 class="cta-banner__title">Ready to stock up?</h2>
-              <p class="cta-banner__text">
-                Create a free business account and unlock wholesale pricing.
-              </p>
-              <a routerLink="/register" class="cta-banner__btn">Get Started</a>
-            </div>
-          </app-fade-in>
         </section>
       </main>
 
@@ -158,97 +116,11 @@ interface Category {
       text-decoration: underline;
     }
 
-    /* Category grid */
-    .category-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
-    }
-
-    .category-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 36px 20px;
-      border-radius: var(--kemha-radius-lg);
-      border: 1px solid var(--kemha-border);
-      text-decoration: none;
-      text-align: center;
-      transition: transform var(--kemha-transition-base),
-        box-shadow var(--kemha-transition-base);
-    }
-    .category-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    }
-
-    .category-card__icon {
-      font-size: 36px;
-    }
-
-    .category-card__name {
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--kemha-text-primary);
-    }
-
-    .category-card__desc {
-      font-size: 13px;
-      color: var(--kemha-text-muted);
-    }
-
     /* Product grid */
     .product-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 24px;
-    }
-
-
-    /* CTA banner */
-    .home__cta {
-      padding: 0 20px 80px;
-    }
-
-    .cta-banner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 64px 32px;
-      text-align: center;
-      border-radius: var(--kemha-radius-xl);
-      background: linear-gradient(135deg, var(--kemha-primary-dark), var(--kemha-primary));
-      border: 1px solid var(--kemha-border-light);
-    }
-
-    .cta-banner__title {
-      font-size: clamp(24px, 3vw, 34px);
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 12px;
-    }
-
-    .cta-banner__text {
-      font-size: 16px;
-      color: rgba(255, 255, 255, 0.85);
-      margin-bottom: 28px;
-    }
-
-    .cta-banner__btn {
-      display: inline-block;
-      padding: 14px 36px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--kemha-text-primary);
-      background: #fff;
-      border-radius: var(--kemha-radius-full);
-      text-decoration: none;
-      transition: transform var(--kemha-transition-fast),
-        box-shadow var(--kemha-transition-fast);
-    }
-    .cta-banner__btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     }
   `,
 })
@@ -287,15 +159,6 @@ export class HomeComponent {
       background:
         'linear-gradient(120deg, #0f0f23 0%, #312e81 55%, #6d28d9 100%)',
     },
-  ];
-
-  protected readonly categories: Category[] = [
-    { name: 'Electronics', description: 'Components & devices', icon: '⚡', gradient: 'linear-gradient(160deg, #2d1b4e, #1e1e35)' },
-    { name: 'Office Supplies', description: 'Workspace essentials', icon: '📎', gradient: 'linear-gradient(160deg, #1e2a4a, #1e1e35)' },
-    { name: 'Industrial', description: 'Heavy-duty equipment', icon: '🏭', gradient: 'linear-gradient(160deg, #3d1f2e, #1e1e35)' },
-    { name: 'Packaging', description: 'Shipping & storage', icon: '📦', gradient: 'linear-gradient(160deg, #1f3d2e, #1e1e35)' },
-    { name: 'Safety Gear', description: 'PPE & compliance', icon: '🦺', gradient: 'linear-gradient(160deg, #3d331f, #1e1e35)' },
-    { name: 'Cleaning', description: 'Commercial cleaning', icon: '🧴', gradient: 'linear-gradient(160deg, #1f3d3d, #1e1e35)' },
   ];
 
 }

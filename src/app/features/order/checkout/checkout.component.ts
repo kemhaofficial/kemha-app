@@ -23,7 +23,7 @@ import {
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngrx/store';
-import { AppState, selectCartItems } from '../../../store';
+import { AppState, selectCartItems, ProductsActions } from '../../../store';
 import { CanComponentDeactivate } from '../../../core/guards';
 import { NotificationService, OrderService } from '../../../core/services';
 import type { CheckoutRequest } from '../../../core/services/order.service';
@@ -596,7 +596,8 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
         country: firstAddress.country || 'India',
       },
       items: cartItems.map((item) => ({
-        productId: item.id,
+        productId: item.productId,
+        size: item.size,
         quantity: item.quantity,
       })),
     };
@@ -610,9 +611,17 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
         const apiError = error.error as { error?: string } | string | null;
         const message =
           typeof apiError === 'string' ? apiError : apiError?.error;
-        this.notifications.error(
-          message || 'Failed to create order. Please try again.'
-        );
+        
+        // Handle insufficient stock errors specifically
+        if (message && message.includes('Insufficient stock')) {
+          this.notifications.error(message);
+          // Refresh products to get updated stock
+          this.store.dispatch(ProductsActions.loadProducts());
+        } else {
+          this.notifications.error(
+            message || 'Failed to create order. Please try again.'
+          );
+        }
       },
     });
   }
