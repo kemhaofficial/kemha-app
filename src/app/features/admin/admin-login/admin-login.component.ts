@@ -184,15 +184,18 @@ export class AdminLoginComponent {
     this.isLoading.set(true);
     this.error.set(null);
 
+    // Set the key first, then validate it
+    this.adminService.setAdminKey(apiKey);
+
     // Validate the key by trying to fetch products
-    this.adminService.validateAdminKey().subscribe({
+    this.adminService.getAllProducts().subscribe({
       next: () => {
-        this.adminService.setAdminKey(apiKey);
         this.isLoading.set(false);
         const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') ?? '/admin';
         this.router.navigateByUrl(returnUrl);
       },
       error: () => {
+        this.adminService.clearAdminKey();
         this.isLoading.set(false);
         this.error.set('Invalid API key. Please check and try again.');
       },
