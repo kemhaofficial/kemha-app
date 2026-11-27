@@ -29,3 +29,10 @@ export { ModalService } from './modal.service';
 export type { ModalConfig, ModalInstance } from './modal.service';
 
 export { DeviceService } from './device.service';
+
+export { AdminService } from './admin.service';
+export type {
+  AdminProductsResponse,
+  CreateProductPayload,
+  UpdateProductPayload,
+} from './admin.service';

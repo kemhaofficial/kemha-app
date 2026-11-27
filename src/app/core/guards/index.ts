@@ -9,3 +9,4 @@ export { canDeactivateGuard } from './can-deactivate.guard';
 export type { CanComponentDeactivate } from './can-deactivate.guard';
 export { resolveGuard } from './resolve.guard';
 export { maintenanceGuard } from './maintenance.guard';
+export { adminGuard } from './admin.guard';

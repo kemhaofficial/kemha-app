@@ -195,5 +195,11 @@ export class FooterComponent {
         { label: 'Privacy Policy', link: '/about' },
       ],
     },
+    {
+      title: 'Admin',
+      links: [
+        { label: 'Admin Panel', link: '/admin' },
+      ],
+    },
   ];
 }

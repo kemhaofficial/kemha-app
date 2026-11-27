@@ -44,6 +44,13 @@ export const environment = {
     // Use backend proxy for Stripe operations
   },
 
+  // Admin Configuration
+  // NOTE: Admin API key is entered at runtime via admin login page
+  // Do NOT hardcode the key here - it's stored in sessionStorage after login
+  admin: {
+    enabled: true,
+  },
+
   // Analytics
   analytics: {
     googleAnalyticsId: '', // Add GA tracking ID

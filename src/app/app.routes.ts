@@ -4,7 +4,7 @@
 // ==========================================
 
 import { Routes } from '@angular/router';
-import { canDeactivateGuard } from './core/guards';
+import { canDeactivateGuard, adminGuard } from './core/guards';
 
 // Route transitions will be configured with animations
 // Guards are commented out until components and services are implemented
@@ -172,6 +172,42 @@ export const routes: Routes = [
       animation: 'slideInRight',
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
+  },
+
+  // ==========================================
+  // Admin Routes
+  // ==========================================
+  {
+    path: 'admin/login',
+    loadComponent: () => import('./features/admin/admin-login/admin-login.component').then(m => m.AdminLoginComponent),
+    title: 'KEMHA - Admin Login',
+  },
+  {
+    path: 'admin',
+    loadComponent: () => import('./features/admin/admin-layout/admin-layout.component').then(m => m.AdminLayoutComponent),
+    canActivate: [adminGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+        title: 'KEMHA - Admin Dashboard',
+      },
+      {
+        path: 'products',
+        loadComponent: () => import('./features/admin/admin-products/admin-products.component').then(m => m.AdminProductsComponent),
+        title: 'KEMHA - Admin Products',
+      },
+      {
+        path: 'products/new',
+        loadComponent: () => import('./features/admin/admin-product-form/admin-product-form.component').then(m => m.AdminProductFormComponent),
+        title: 'KEMHA - Add Product',
+      },
+      {
+        path: 'products/:id/edit',
+        loadComponent: () => import('./features/admin/admin-product-form/admin-product-form.component').then(m => m.AdminProductFormComponent),
+        title: 'KEMHA - Edit Product',
+      },
+    ],
   },
 
   // ==========================================
