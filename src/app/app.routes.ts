@@ -16,9 +16,14 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent),
-    title: 'KEMHA - Home',
+    title: 'KEMHA — Private Archival House | 450 GSM Heavyweight Garments',
     data: {
       animation: 'fadeIn',
+      seo: {
+        title: 'KEMHA — Private Archival House | 450 GSM Heavyweight Garments',
+        description:
+          'KEMHA is a private archival house crafting numbered 450 GSM heavyweight French terry garments with 92.5 sterling silver detailing. Possession is restricted by Archival Board allocation and private concierge dispatch.',
+      },
     },
   },
 
@@ -28,9 +33,14 @@ export const routes: Routes = [
   {
     path: 'products',
     loadComponent: () => import('./features/products/products.component').then(m => m.ProductsComponent),
-    title: 'KEMHA - Products',
+    title: 'The Archives — KEMHA | Numbered 450 GSM Releases',
     data: {
       animation: 'slideInRight',
+      seo: {
+        title: 'The Archives — KEMHA | Numbered 450 GSM Releases',
+        description:
+          'Explore numbered 450 GSM heavyweight French terry garments with 92.5 sterling silver detailing, released in controlled archival batches.',
+      },
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
   },
@@ -40,6 +50,9 @@ export const routes: Routes = [
     title: 'KEMHA - Product Details',
     data: {
       animation: 'fadeIn',
+      seo: {
+        title: 'KEMHA — Numbered Archival Release',
+      },
     },
   },
 
@@ -52,6 +65,7 @@ export const routes: Routes = [
     title: 'KEMHA - Shopping Cart',
     data: {
       animation: 'slideInUp',
+      seo: { robots: 'noindex, nofollow' },
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
   },
@@ -61,6 +75,7 @@ export const routes: Routes = [
     title: 'KEMHA - Checkout',
     data: {
       animation: 'fadeIn',
+      seo: { robots: 'noindex, nofollow' },
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
     canDeactivate: [canDeactivateGuard],
@@ -75,15 +90,26 @@ export const routes: Routes = [
     title: 'KEMHA - Payment',
     data: {
       animation: 'fadeIn',
+      seo: { robots: 'noindex, nofollow' },
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
   },
   {
     path: 'payment/success',
     loadComponent: () => import('./features/payment/payment-success/payment-success.component').then(m => m.PaymentSuccessComponent),
-    title: 'KEMHA - Payment Successful',
+    title: 'KEMHA - Order Confirmed',
     data: {
       animation: 'scaleIn',
+      seo: { robots: 'noindex, nofollow' },
+    },
+  },
+  {
+    path: 'order/success',
+    loadComponent: () => import('./features/payment/payment-success/payment-success.component').then(m => m.PaymentSuccessComponent),
+    title: 'KEMHA - Order Confirmed',
+    data: {
+      animation: 'scaleIn',
+      seo: { robots: 'noindex, nofollow' },
     },
   },
   {
@@ -92,6 +118,7 @@ export const routes: Routes = [
     title: 'KEMHA - Payment Failed',
     data: {
       animation: 'shake',
+      seo: { robots: 'noindex, nofollow' },
     },
   },
 
@@ -101,17 +128,27 @@ export const routes: Routes = [
   {
     path: 'contact',
     loadComponent: () => import('./features/contact-us/contact-us.component').then(m => m.ContactUsComponent),
-    title: 'KEMHA - Contact Us',
+    title: 'Concierge — KEMHA | Private Client Desk',
     data: {
       animation: 'slideInLeft',
+      seo: {
+        title: 'Concierge — KEMHA | Private Client Desk',
+        description:
+          'Reach the KEMHA private client concierge for allocation requests, order enquiries, and archival release information.',
+      },
     },
   },
   {
     path: 'about',
     loadComponent: () => import('./features/about-us/about-us.component').then(m => m.AboutUsComponent),
-    title: 'KEMHA - About Us',
+    title: 'About — KEMHA | Private Archival House',
     data: {
       animation: 'fadeInUp',
+      seo: {
+        title: 'About — KEMHA | Private Archival House',
+        description:
+          'KEMHA is a private archival house — controlled allocation, numbered heavyweight garments, and private concierge dispatch.',
+      },
     },
   },
 
@@ -124,6 +161,7 @@ export const routes: Routes = [
     title: 'KEMHA - Login',
     data: {
       animation: 'fadeIn',
+      seo: { robots: 'noindex, nofollow' },
     },
   },
   {
@@ -132,6 +170,7 @@ export const routes: Routes = [
     title: 'KEMHA - Register',
     data: {
       animation: 'fadeIn',
+      seo: { robots: 'noindex, nofollow' },
     },
   },
   {
@@ -140,6 +179,7 @@ export const routes: Routes = [
     title: 'KEMHA - Forgot Password',
     data: {
       animation: 'fadeIn',
+      seo: { robots: 'noindex, nofollow' },
     },
   },
 
@@ -152,6 +192,7 @@ export const routes: Routes = [
     title: 'KEMHA - My Account',
     data: {
       animation: 'fadeIn',
+      seo: { robots: 'noindex, nofollow' },
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
   },
@@ -161,6 +202,7 @@ export const routes: Routes = [
     title: 'KEMHA - Order History',
     data: {
       animation: 'slideInRight',
+      seo: { robots: 'noindex, nofollow' },
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
   },
@@ -170,6 +212,7 @@ export const routes: Routes = [
     title: 'KEMHA - Wishlist',
     data: {
       animation: 'slideInRight',
+      seo: { robots: 'noindex, nofollow' },
     },
     // canActivate: [authGuard], // Uncomment after auth service implementation
   },
@@ -181,31 +224,37 @@ export const routes: Routes = [
     path: 'admin/login',
     loadComponent: () => import('./features/admin/admin-login/admin-login.component').then(m => m.AdminLoginComponent),
     title: 'KEMHA - Admin Login',
+    data: { seo: { robots: 'noindex, nofollow' } },
   },
   {
     path: 'admin',
     loadComponent: () => import('./features/admin/admin-layout/admin-layout.component').then(m => m.AdminLayoutComponent),
     canActivate: [adminGuard],
+    data: { seo: { robots: 'noindex, nofollow' } },
     children: [
       {
         path: '',
         loadComponent: () => import('./features/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
         title: 'KEMHA - Admin Dashboard',
+        data: { seo: { robots: 'noindex, nofollow' } },
       },
       {
         path: 'products',
         loadComponent: () => import('./features/admin/admin-products/admin-products.component').then(m => m.AdminProductsComponent),
         title: 'KEMHA - Admin Products',
+        data: { seo: { robots: 'noindex, nofollow' } },
       },
       {
         path: 'products/new',
         loadComponent: () => import('./features/admin/admin-product-form/admin-product-form.component').then(m => m.AdminProductFormComponent),
         title: 'KEMHA - Add Product',
+        data: { seo: { robots: 'noindex, nofollow' } },
       },
       {
         path: 'products/:id/edit',
         loadComponent: () => import('./features/admin/admin-product-form/admin-product-form.component').then(m => m.AdminProductFormComponent),
         title: 'KEMHA - Edit Product',
+        data: { seo: { robots: 'noindex, nofollow' } },
       },
     ],
   },
@@ -219,6 +268,7 @@ export const routes: Routes = [
     title: 'KEMHA - Page Not Found',
     data: {
       animation: 'fadeIn',
+      seo: { robots: 'noindex, nofollow' },
     },
   },
 ];

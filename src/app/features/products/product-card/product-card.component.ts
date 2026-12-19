@@ -40,13 +40,12 @@ import { AppCardComponent } from '../../../shared';
             <span class="product-card__price">
               {{ product().price | currency: product().currency }}
             </span>
-            <a
-              [routerLink]="['/products', product().id]"
+            <span
               class="product-card__view-btn"
               [class.product-card__view-btn--disabled]="!hasStock()"
             >
               View
-            </a>
+            </span>
           </div>
         </div>
       </a>

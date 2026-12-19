@@ -10,6 +10,9 @@ export const environment = {
   apiVersion: 'v1',
   apiTimeout: 30000,
 
+  // Public site URL — used for canonical links and social preview tags
+  siteUrl: 'https://kemha.in',
+
   // Application Configuration
   appName: 'KEMHA B2B Ecommerce',
   appVersion: '1.0.0',

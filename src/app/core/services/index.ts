@@ -16,7 +16,10 @@ export { OrderService } from './order.service';
 export type {
   CheckoutRequest,
   CheckoutResponse,
+  ConfirmOrderRequest,
+  ConfirmOrderResponse,
   Order,
+  OrderEmailResult,
   ShippingAddress,
 } from './order.service';
 
@@ -29,6 +32,9 @@ export { ModalService } from './modal.service';
 export type { ModalConfig, ModalInstance } from './modal.service';
 
 export { DeviceService } from './device.service';
+
+export { SeoService } from './seo.service';
+export type { RouteSeo } from './seo.service';
 
 export { AdminService } from './admin.service';
 export type {

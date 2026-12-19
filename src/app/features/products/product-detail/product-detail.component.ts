@@ -7,6 +7,7 @@ import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -18,10 +19,13 @@ import {
   AppState,
   CartActions,
   ProductsActions,
+  selectCartEntities,
+  selectCartItemCount,
   selectProductsError,
   selectProductsLoading,
   selectSelectedProduct,
 } from '../../../store';
+import { NotificationService, SeoService } from '../../../core/services';
 import { AppButtonComponent, AppLoaderComponent } from '../../../shared';
 import { ProductSize } from '../../../store/products/state';
 
@@ -98,14 +102,60 @@ import { ProductSize } from '../../../store/products/state';
               }
             </div>
 
-            <app-button
-              variant="primary"
-              size="lg"
-              [disabled]="!selectedSize() || !hasStockForSelectedSize()"
-              (clicked)="addToCart()"
-            >
-              Add to Cart
-            </app-button>
+            <div class="product-detail__actions">
+              <div
+                class="product-detail__quantity"
+                role="group"
+                aria-label="Order quantity"
+              >
+                <button
+                  type="button"
+                  class="product-detail__qty-btn"
+                  [disabled]="!selectedSize() || quantity() <= 1 || maxAddableQuantity() === 0"
+                  (click)="decrementQuantity()"
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+                <span class="product-detail__qty-value" aria-live="polite">
+                  {{ quantity() }}
+                </span>
+                <button
+                  type="button"
+                  class="product-detail__qty-btn"
+                  [disabled]="!selectedSize() || quantity() >= maxAddableQuantity()"
+                  (click)="incrementQuantity()"
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
+              </div>
+
+              <app-button
+                variant="primary"
+                size="lg"
+                [disabled]="!selectedSize() || maxAddableQuantity() === 0"
+                (clicked)="addToCart()"
+              >
+                Add to Cart
+              </app-button>
+
+              @if (cartItemCount() > 0) {
+                <a routerLink="/cart" class="product-detail__view-cart">
+                  View Cart ({{ cartItemCount() }})
+                </a>
+              }
+            </div>
+
+            @if (selectedSize() && maxAddableQuantity() === 0 && selectedSizeStock() > 0) {
+              <p class="product-detail__size-hint">
+                All {{ selectedSizeStock() }} available unit(s) for size {{ selectedSize() }} are already in your cart.
+              </p>
+            } @else if (selectedSize() && inCartQuantity() > 0) {
+              <p class="product-detail__size-hint">
+                {{ inCartQuantity() }} already in cart ({{ maxAddableQuantity() }} more available)
+              </p>
+            }
           </div>
         </div>
       } @else if (isLoading()) {
@@ -277,6 +327,73 @@ import { ProductSize } from '../../../store/products/state';
       margin-top: 8px;
     }
 
+    .product-detail__actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .product-detail__quantity {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--kemha-border);
+      border-radius: var(--kemha-radius-md);
+      background: var(--kemha-bg-secondary);
+      overflow: hidden;
+    }
+
+    .product-detail__qty-btn {
+      width: 44px;
+      height: 48px;
+      font-size: 18px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--kemha-text-primary);
+      background: var(--kemha-bg-tertiary);
+      border: none;
+      cursor: pointer;
+      transition: background var(--kemha-transition-fast);
+    }
+
+    .product-detail__qty-btn:hover:not(:disabled) {
+      background: var(--kemha-bg-elevated);
+    }
+
+    .product-detail__qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .product-detail__qty-value {
+      min-width: 48px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--kemha-text-primary);
+      padding: 0 8px;
+    }
+
+    .product-detail__view-cart {
+      display: inline-flex;
+      align-items: center;
+      height: 48px;
+      padding: 0 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--kemha-text-secondary);
+      text-decoration: none;
+      border: 1px solid var(--kemha-border);
+      border-radius: var(--kemha-radius-md);
+      transition: all var(--kemha-transition-fast);
+    }
+
+    .product-detail__view-cart:hover {
+      color: var(--kemha-text-primary);
+      border-color: var(--kemha-primary-light);
+      background: var(--kemha-bg-elevated);
+    }
+
     .product-detail__loading {
       max-width: 600px;
     }
@@ -300,6 +417,8 @@ import { ProductSize } from '../../../store/products/state';
 })
 export class ProductDetailComponent {
   private readonly store = inject(Store<AppState>);
+  private readonly notifications = inject(NotificationService);
+  private readonly seo = inject(SeoService);
 
   /** Bound from the route param via withComponentInputBinding */
   readonly id = input.required<string>();
@@ -307,9 +426,30 @@ export class ProductDetailComponent {
   protected readonly product = this.store.selectSignal(selectSelectedProduct);
   protected readonly isLoading = this.store.selectSignal(selectProductsLoading);
   protected readonly error = this.store.selectSignal(selectProductsError);
+  private readonly cartEntities = this.store.selectSignal(selectCartEntities);
+  protected readonly cartItemCount = this.store.selectSignal(selectCartItemCount);
 
   protected readonly selectedSize = signal<ProductSize['size'] | null>(null);
   protected readonly selectedImageIndex = signal(0);
+  protected readonly quantity = signal(1);
+
+  protected readonly selectedSizeStock = computed(() => {
+    const p = this.product();
+    const size = this.selectedSize();
+    if (!p || !size) return 0;
+    return p.sizes.find((s) => s.size === size)?.stock ?? 0;
+  });
+
+  protected readonly inCartQuantity = computed(() => {
+    const p = this.product();
+    const size = this.selectedSize();
+    if (!p || !size) return 0;
+    return this.cartEntities()[`${p.id}-${size}`]?.quantity ?? 0;
+  });
+
+  protected readonly maxAddableQuantity = computed(() =>
+    Math.max(0, this.selectedSizeStock() - this.inCartQuantity())
+  );
 
   constructor() {
     // Required inputs aren't bound until after construction — dispatch
@@ -324,12 +464,31 @@ export class ProductDetailComponent {
       if (p) {
         this.selectedSize.set(null);
         this.selectedImageIndex.set(0);
+        this.quantity.set(1);
+      }
+    });
+
+    // Per-product SEO (title, OG image, Product/Offer JSON-LD)
+    effect(() => {
+      const p = this.product();
+      if (p) {
+        this.seo.setProduct(p);
       }
     });
   }
 
   protected selectSize(size: ProductSize['size']): void {
     this.selectedSize.set(size);
+    this.quantity.set(1);
+  }
+
+  protected decrementQuantity(): void {
+    this.quantity.update((q) => Math.max(1, q - 1));
+  }
+
+  protected incrementQuantity(): void {
+    const max = this.maxAddableQuantity();
+    this.quantity.update((q) => (max > 0 ? Math.min(max, q + 1) : 1));
   }
 
   protected selectImage(index: number): void {
@@ -337,11 +496,7 @@ export class ProductDetailComponent {
   }
 
   protected hasStockForSelectedSize(): boolean {
-    const p = this.product();
-    const size = this.selectedSize();
-    if (!p || !size) return false;
-    const sizeData = p.sizes.find((s) => s.size === size);
-    return sizeData ? sizeData.stock > 0 : false;
+    return this.selectedSizeStock() > 0;
   }
 
   protected imageStyle(): string {
@@ -381,8 +536,13 @@ export class ProductDetailComponent {
   protected addToCart(): void {
     const p = this.product();
     const size = this.selectedSize();
-    if (p && size) {
-      this.store.dispatch(CartActions.addItem({ product: p, size, quantity: 1 }));
+    const max = this.maxAddableQuantity();
+    if (!p || !size || max <= 0) {
+      return;
     }
+    const qty = Math.min(Math.max(1, this.quantity()), max);
+    this.store.dispatch(CartActions.addItem({ product: p, size, quantity: qty }));
+    this.notifications.success(`Added ${qty} × ${p.name} (Size ${size}) to cart`);
+    this.quantity.set(1);
   }
 }

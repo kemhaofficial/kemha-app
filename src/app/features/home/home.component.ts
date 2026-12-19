@@ -35,6 +35,8 @@ import { ProductCardComponent } from '../products/product-card/product-card.comp
       <app-header />
 
       <main class="home__main">
+        <h1 class="home__brand-title">KEMHA — Private Archival House</h1>
+
         <!-- Hero Carousel -->
         <app-carousel [slides]="heroSlides" [autoplayMs]="6000" />
 
@@ -66,6 +68,19 @@ import { ProductCardComponent } from '../products/product-card/product-card.comp
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+    }
+
+    /* Single semantic h1 — visually hidden, the carousel carries the visual headline */
+    .home__brand-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .home__main {

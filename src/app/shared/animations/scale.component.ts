@@ -40,7 +40,10 @@ export class ScaleComponent implements AfterViewInit {
   protected readonly visible = signal(false);
 
   ngAfterViewInit(): void {
-    if (this.deviceService.prefersReducedMotion()) {
+    if (
+      this.deviceService.prefersReducedMotion() ||
+      !this.deviceService.isBrowser()
+    ) {
       this.visible.set(true);
       return;
     }

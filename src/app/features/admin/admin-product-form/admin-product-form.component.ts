@@ -18,7 +18,7 @@ import { AdminService, CreateProductPayload } from '../../../core/services/admin
 import { NotificationService } from '../../../core/services/notification.service';
 import { Product, ProductSize } from '../../../store/products/state';
 
-const SIZES: ProductSize['size'][] = ['S', 'M', 'L', 'XL'];
+const SIZES: ProductSize['size'][] = ['M', 'L', 'XL', 'XXL'];
 
 @Component({
   selector: 'app-admin-product-form',

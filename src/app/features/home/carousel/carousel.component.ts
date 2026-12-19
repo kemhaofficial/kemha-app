@@ -283,6 +283,9 @@ export class CarouselComponent implements AfterViewInit, OnDestroy {
   private pointerActive = false;
 
   ngAfterViewInit(): void {
+    if (!this.deviceService.isBrowser()) {
+      return;
+    }
     if (this.slides().length > 1) {
       this.startAutoplay();
     }

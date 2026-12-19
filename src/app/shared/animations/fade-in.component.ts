@@ -44,7 +44,10 @@ export class FadeInComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     // Respect the OS-level reduced motion preference
-    if (this.deviceService.prefersReducedMotion()) {
+    if (
+      this.deviceService.prefersReducedMotion() ||
+      !this.deviceService.isBrowser()
+    ) {
       this.visible.set(true);
       return;
     }

@@ -23,22 +23,26 @@ import {
 } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Store } from '@ngrx/store';
-import { AppState, selectCartItems, ProductsActions } from '../../../store';
+import { AppState, CartActions, selectCartItems, ProductsActions } from '../../../store';
 import { CanComponentDeactivate } from '../../../core/guards';
-import { NotificationService, OrderService } from '../../../core/services';
-import type { CheckoutRequest } from '../../../core/services/order.service';
+import { NotificationService, OrderService, StorageService } from '../../../core/services';
+import type { CheckoutRequest, Order } from '../../../core/services/order.service';
 import { HeaderComponent } from '../../../layout/header/header.component';
 import { FooterComponent } from '../../../layout/footer/footer.component';
 import { AppButtonComponent } from '../../../shared';
-import { OrderSummaryComponent } from '../order-summary/order-summary.component';
+import {
+  FLAT_SHIPPING_RATE,
+  FREE_SHIPPING_THRESHOLD,
+  OrderSummaryComponent,
+} from '../order-summary/order-summary.component';
 
-/** Custom validator: postal code must be 5 digits or ZIP+4 */
+/** Custom validator: Indian PIN code must be 6 digits */
 function postalCodeValidator(control: AbstractControl): ValidationErrors | null {
-  const value = control.value as string;
+  const value = (control.value as string)?.trim() ?? '';
   if (!value) {
     return null; // required() handles empties
   }
-  return /^\d{5}(-\d{4})?$/.test(value) ? null : { invalidPostalCode: true };
+  return /^\d{6}$/.test(value) ? null : { invalidPostalCode: true };
 }
 
 /** Custom validator: address line can't be only whitespace/punctuation */
@@ -175,19 +179,20 @@ interface CheckoutFormValue {
                           <input [id]="'state' + i" formControlName="state" />
                         </div>
                         <div class="checkout-field">
-                          <label [for]="'zip' + i">ZIP Code *</label>
+                          <label [for]="'zip' + i">PIN Code *</label>
                           <input
                             [id]="'zip' + i"
                             formControlName="zip"
-                            placeholder="12345"
-                            maxlength="10"
+                            placeholder="560001"
+                            maxlength="6"
+                            inputmode="numeric"
                             [class.checkout-field--invalid]="addressInvalid(i, 'zip')"
                           />
                           @if (addressInvalid(i, 'zip')) {
                             <span class="checkout-field__error">
                               {{ addresses.at(i).get('zip')?.errors?.['invalidPostalCode']
-                                ? 'ZIP must be 5 digits (or ZIP+4)'
-                                : 'ZIP is required' }}
+                                ? 'PIN code must be 6 digits'
+                                : 'PIN code is required' }}
                             </span>
                           }
                         </div>
@@ -223,7 +228,7 @@ interface CheckoutFormValue {
                   </label>
                 </div>
                 <p class="checkout-section__note">
-                  Card payments are processed securely via Stripe Checkout.
+                  Payments are processed securely via Stripe Checkout or direct order confirmation.
                 </p>
               </section>
 
@@ -497,6 +502,7 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificationService);
   private readonly orderService = inject(OrderService);
+  private readonly storage = inject(StorageService);
 
   protected readonly items = this.store.selectSignal(selectCartItems);
   protected readonly isPlacingOrder = signal(false);
@@ -536,7 +542,7 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
       city: ['', Validators.required],
       state: ['', Validators.required],
       zip: ['', [Validators.required, postalCodeValidator]],
-      country: ['United States', Validators.required],
+      country: ['India', Validators.required],
     });
   }
 
@@ -585,16 +591,26 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
       .map((value) => value.trim())
       .join(' ');
 
+    const contactName = [firstAddress.firstName, firstAddress.lastName]
+      .filter((value): value is string => !!value?.trim())
+      .map((value) => value.trim())
+      .join(' ');
+    const customerName = formValue.company?.trim() || contactName || undefined;
+    const notes = formValue.notes?.trim() || undefined;
+
+    const shippingAddress = {
+      line1,
+      city: firstAddress.city!.trim(),
+      state: firstAddress.state!.trim(),
+      postalCode: firstAddress.zip!.trim(),
+      country: firstAddress.country?.trim() || 'India',
+    };
+
     const checkoutRequest: CheckoutRequest = {
-      customerEmail: formValue.email!,
-      customerName: formValue.company?.trim() || undefined,
-      shippingAddress: {
-        line1,
-        city: firstAddress.city!,
-        state: firstAddress.state!,
-        postalCode: firstAddress.zip!,
-        country: firstAddress.country || 'India',
-      },
+      customerEmail: formValue.email!.trim(),
+      customerName,
+      shippingAddress,
+      notes,
       items: cartItems.map((item) => ({
         productId: item.productId,
         size: item.size,
@@ -602,9 +618,75 @@ export class CheckoutComponent implements OnInit, CanComponentDeactivate {
       })),
     };
 
+    const subtotal = cartItems.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+    const shipping =
+      subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0
+        ? 0
+        : FLAT_SHIPPING_RATE;
+    const total = subtotal + shipping;
+    const currency = cartItems[0]?.currency || 'INR';
+
     this.orderService.checkout(checkoutRequest).subscribe({
       next: (response) => {
-        window.location.href = response.checkoutUrl;
+        const orderId =
+          response.orderId || response.order?.id || response.orderNumber;
+        const orderSnapshot: Order = {
+          id: orderId,
+          orderNumber: response.orderNumber || response.order?.orderNumber || orderId,
+          customerEmail: checkoutRequest.customerEmail,
+          customerName: contactName || customerName,
+          shippingAddress,
+          notes,
+          items: cartItems.map((item) => ({
+            productId: item.productId,
+            size: item.size,
+            sku: item.sku,
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity,
+          })),
+          subtotal,
+          shipping,
+          tax: 0,
+          total,
+          currency,
+          status: response.status ?? (response.checkoutUrl ? 'pending' : 'paid'),
+          createdAt: new Date().toISOString(),
+        };
+
+        this.storage.setSession('last_checkout_order', orderSnapshot);
+
+        if (response.checkoutUrl) {
+          window.location.href = response.checkoutUrl;
+          return;
+        }
+
+        const confirmedOrder: Order = response.order
+          ? {
+              ...orderSnapshot,
+              ...response.order,
+              customerName:
+                response.order.customerName ?? orderSnapshot.customerName,
+              shippingAddress:
+                response.order.shippingAddress ?? orderSnapshot.shippingAddress,
+              notes: response.order.notes ?? orderSnapshot.notes,
+              items:
+                response.order.items?.length
+                  ? response.order.items
+                  : orderSnapshot.items,
+            }
+          : orderSnapshot;
+
+        this.isPlacingOrder.set(false);
+        this.form.markAsPristine();
+        this.store.dispatch(CartActions.clearCart());
+        this.router.navigate(['/payment/success'], {
+          queryParams: { order_id: confirmedOrder.id },
+          state: { order: confirmedOrder },
+        });
       },
       error: (error: HttpErrorResponse) => {
         this.isPlacingOrder.set(false);

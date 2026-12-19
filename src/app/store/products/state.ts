@@ -5,7 +5,7 @@
 import { EntityState, createEntityAdapter } from '@ngrx/entity';
 
 export interface ProductSize {
-  size: 'S' | 'M' | 'L' | 'XL';
+  size: 'M' | 'L' | 'XL' | 'XXL';
   stock: number;
 }
 

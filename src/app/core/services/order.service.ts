@@ -14,9 +14,10 @@ export interface CheckoutRequest {
   customerEmail: string;
   customerName?: string;
   shippingAddress: ShippingAddress;
+  notes?: string;
   items: Array<{
     productId: string;
-    size: 'S' | 'M' | 'L' | 'XL';
+    size: 'M' | 'L' | 'XL' | 'XXL';
     quantity: number;
   }>;
 }
@@ -24,7 +25,9 @@ export interface CheckoutRequest {
 export interface CheckoutResponse {
   orderId: string;
   orderNumber: string;
-  checkoutUrl: string;
+  checkoutUrl?: string;
+  status?: Order['status'];
+  order?: Order;
 }
 
 export interface Order {
@@ -32,9 +35,11 @@ export interface Order {
   orderNumber: string;
   customerEmail: string;
   customerName?: string;
+  shippingAddress?: ShippingAddress;
+  notes?: string;
   items: Array<{
     productId: string;
-    size: 'S' | 'M' | 'L' | 'XL';
+    size: 'M' | 'L' | 'XL' | 'XXL';
     sku?: string;
     name?: string;
     price: number;
@@ -48,6 +53,20 @@ export interface Order {
   status: 'pending' | 'paid' | 'failed' | 'cancelled';
   createdAt: string;
 }
+
+export interface OrderEmailResult {
+  customerEmailSent: boolean;
+  adminEmailSent: boolean;
+  skipped?: boolean;
+  reason?: string;
+}
+
+export interface ConfirmOrderRequest {
+  sessionId?: string;
+  orderId?: string;
+}
+
+export type ConfirmOrderResponse = Order & { email?: OrderEmailResult | null };
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
@@ -65,5 +84,14 @@ export class OrderService {
     return this.http.get<Order>('/orders/session', {
       params: { session_id: sessionId },
     });
+  }
+
+  /**
+   * Confirms an order after checkout: the backend verifies the Stripe
+   * session server-side (no webhook needed), marks it paid, and sends
+   * the customer + admin confirmation emails (deduplicated).
+   */
+  confirmOrder(request: ConfirmOrderRequest): Observable<ConfirmOrderResponse> {
+    return this.http.post<ConfirmOrderResponse>('/orders/confirm', request);
   }
 }
